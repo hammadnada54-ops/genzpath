@@ -1,19 +1,24 @@
 import { useState, useEffect } from 'react'
-import { Link, NavLink, useLocation } from 'react-router-dom'
+import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom'
+import { useAuth } from '../context/AuthContext'
 
 const links = [
   { to: '/',               label: 'Accueil' },
-  { to: '/test',           label: '🧭 Mon Test' },
-  { to: '/etablissements', label: '🏛️ Formations' },
-  { to: '/metiers',        label: '💼 Métiers' },
-  { to: '/comparer',       label: '⚖️ Comparer' },
-  { to: '/evenements',     label: '📅 Événements' },
+  { to: '/test',           label: '🧭 Test' },
+  { to: '/concours',       label: '🏆 Concours' },
+  { to: '/opportunites',   label: '🚀 Opportunités' },
+  { to: '/preparation',    label: '📚 Prépa' },
+  { to: '/etablissements', label: '🏛️ Écoles' },
+  { to: '/caravane',       label: '🚐 Caravane' },
+  { to: '/communaute',     label: '🤝 Communauté' },
 ]
 
 export default function Navbar() {
   const [scrolled, setScrolled] = useState(false)
   const [open, setOpen] = useState(false)
   const location = useLocation()
+  const navigate = useNavigate()
+  const { isAuthenticated, isAdmin, user, logout } = useAuth()
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 50)
@@ -34,33 +39,33 @@ export default function Navbar() {
         : 'transparent',
       backdropFilter: scrolled ? 'blur(20px)' : 'none',
       boxShadow: scrolled ? '0 2px 30px rgba(26,47,107,0.12)' : 'none',
-      padding: '0 24px',
+      padding: '0 20px',
     }}>
       <div style={{
-        maxWidth: 1200, margin: '0 auto',
+        maxWidth: 1280, margin: '0 auto',
         display: 'flex', alignItems: 'center',
         justifyContent: 'space-between',
-        height: scrolled ? 64 : 80,
+        height: scrolled ? 64 : 78,
         transition: 'height 0.3s ease',
       }}>
         {/* Logo */}
-        <Link to="/" style={{ display: 'flex', alignItems: 'center', gap: 10, textDecoration: 'none' }}>
+        <Link to="/" style={{ display: 'flex', alignItems: 'center', gap: 10, textDecoration: 'none', flexShrink: 0 }}>
           <img
             src="/logo.png"
             alt="GENZPath"
-            style={{ height: scrolled ? 44 : 56, transition: 'height 0.3s ease', objectFit: 'contain' }}
+            style={{ height: scrolled ? 40 : 50, transition: 'height 0.3s ease', objectFit: 'contain' }}
             onError={e => { e.target.style.display='none' }}
           />
           <div>
             <div style={{
-              fontWeight: 800, fontSize: scrolled ? 20 : 24, lineHeight: 1,
+              fontWeight: 800, fontSize: scrolled ? 19 : 22, lineHeight: 1,
               color: scrolled || !isHome ? 'var(--navy)' : 'white',
               transition: 'all 0.3s',
             }}>
               GENZ<span style={{ color: 'var(--gold)' }}>Path</span>
             </div>
             <div style={{
-              fontSize: 10, fontWeight: 500, letterSpacing: '0.08em',
+              fontSize: 9, fontWeight: 500, letterSpacing: '0.08em',
               color: scrolled || !isHome ? 'var(--muted)' : 'rgba(255,255,255,0.75)',
               transition: 'all 0.3s',
             }}>
@@ -70,17 +75,18 @@ export default function Navbar() {
         </Link>
 
         {/* Desktop nav */}
-        <div style={{ display: 'flex', gap: 4, alignItems: 'center' }} className="desktop-nav">
+        <div style={{ display: 'flex', gap: 2, alignItems: 'center' }} className="desktop-nav">
           {links.map(l => (
             <NavLink
               key={l.to}
               to={l.to}
               end={l.to === '/'}
               style={({ isActive }) => ({
-                padding: '8px 14px',
+                padding: '7px 10px',
                 borderRadius: 50,
                 textDecoration: 'none',
-                fontSize: 14,
+                fontSize: 13,
+                whiteSpace: 'nowrap',
                 fontWeight: isActive ? 600 : 400,
                 color: isActive
                   ? 'var(--blue)'
@@ -90,9 +96,27 @@ export default function Navbar() {
               })}
             >{l.label}</NavLink>
           ))}
-          <Link to="/test" className="btn btn-primary btn-sm" style={{ marginLeft: 8 }}>
-            Commencer →
-          </Link>
+
+          {isAuthenticated ? (
+            <div style={{ display: 'flex', gap: 6, alignItems: 'center', marginLeft: 6 }}>
+              <Link to={isAdmin ? '/admin' : '/dashboard'} className="btn btn-primary btn-sm" style={{ padding: '7px 14px' }}>
+                {isAdmin ? '🛡️ Admin' : `🎓 ${user?.nom?.split(' ')[0] || 'Espace'}`}
+              </Link>
+              <button
+                onClick={() => { logout(); navigate('/') }}
+                style={{
+                  border: '1px solid rgba(140,150,180,0.4)', borderRadius: 50,
+                  background: 'transparent', padding: '6px 10px', cursor: 'pointer',
+                  fontSize: 12, color: scrolled || !isHome ? 'var(--muted)' : 'white',
+                }}
+                title="Déconnexion"
+              >✕</button>
+            </div>
+          ) : (
+            <Link to="/login" className="btn btn-primary btn-sm" style={{ marginLeft: 8, padding: '8px 16px' }}>
+              Connexion
+            </Link>
+          )}
         </div>
 
         {/* Mobile hamburger */}
@@ -116,6 +140,7 @@ export default function Navbar() {
           background: 'white', padding: '16px 24px 24px',
           boxShadow: '0 20px 40px rgba(0,0,0,0.1)',
           borderTop: '1px solid var(--gray-100)',
+          maxHeight: '80vh', overflowY: 'auto',
         }}>
           {links.map(l => (
             <NavLink
@@ -123,21 +148,35 @@ export default function Navbar() {
               to={l.to}
               end={l.to === '/'}
               style={({ isActive }) => ({
-                display: 'block', padding: '12px 0',
+                display: 'block', padding: '11px 0',
                 color: isActive ? 'var(--blue)' : 'var(--text)',
                 textDecoration: 'none', fontWeight: isActive ? 600 : 400,
                 borderBottom: '1px solid var(--gray-100)',
               })}
             >{l.label}</NavLink>
           ))}
-          <Link to="/test" className="btn btn-primary" style={{ marginTop: 16, width: '100%', justifyContent: 'center' }}>
-            Commencer mon test →
-          </Link>
+          <Link to="/metiers" style={{ display: 'block', padding: '11px 0', color: 'var(--text)', textDecoration: 'none', borderBottom: '1px solid var(--gray-100)' }}>💼 Métiers</Link>
+          <Link to="/comparer" style={{ display: 'block', padding: '11px 0', color: 'var(--text)', textDecoration: 'none', borderBottom: '1px solid var(--gray-100)' }}>⚖️ Comparer</Link>
+          <Link to="/evenements" style={{ display: 'block', padding: '11px 0', color: 'var(--text)', textDecoration: 'none', borderBottom: '1px solid var(--gray-100)' }}>📅 Événements</Link>
+          {isAuthenticated ? (
+            <>
+              <Link to={isAdmin ? '/admin' : '/dashboard'} className="btn btn-primary" style={{ marginTop: 14, width: '100%', justifyContent: 'center' }}>
+                {isAdmin ? '🛡️ Tableau Admin' : '🎓 Mon Espace Étudiant'}
+              </Link>
+              <button onClick={() => { logout(); navigate('/') }} className="btn" style={{ marginTop: 8, width: '100%', justifyContent: 'center', background: 'var(--gray-100)' }}>
+                Déconnexion
+              </button>
+            </>
+          ) : (
+            <Link to="/login" className="btn btn-primary" style={{ marginTop: 14, width: '100%', justifyContent: 'center' }}>
+              🔐 Connexion / Inscription
+            </Link>
+          )}
         </div>
       )}
 
       <style>{`
-        @media(max-width: 900px) {
+        @media(max-width: 1120px) {
           .desktop-nav { display: none !important; }
           .mobile-menu-btn { display: block !important; }
         }

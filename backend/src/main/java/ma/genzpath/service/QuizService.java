@@ -58,8 +58,9 @@ public class QuizService {
             .collect(Collectors.toList());
     }
 
-    public void saveSession(QuizRequest req, String topFiliere) {
+    public void saveSession(QuizRequest req, String topFiliere, Long userId) {
         QuizSession session = QuizSession.builder()
+            .userId(userId)
             .matieres(req.matieres() != null ? String.join(",", req.matieres()) : "")
             .interets(req.interets() != null ? String.join(",", req.interets()) : "")
             .domaine(req.domaine() != null ? String.join(",", req.domaine()) : "")

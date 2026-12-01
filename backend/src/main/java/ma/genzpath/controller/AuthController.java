@@ -1,0 +1,123 @@
+package ma.genzpath.controller;
+
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.Email;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
+import lombok.RequiredArgsConstructor;
+import ma.genzpath.model.StudentProfile;
+import ma.genzpath.model.User;
+import ma.genzpath.repository.StudentProfileRepository;
+import ma.genzpath.repository.UserRepository;
+import ma.genzpath.security.JwtUtil;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.Map;
+
+@RestController
+@RequestMapping("/auth")
+@RequiredArgsConstructor
+public class AuthController {
+
+    private final UserRepository userRepo;
+    private final StudentProfileRepository profileRepo;
+    private final PasswordEncoder passwordEncoder;
+    private final JwtUtil jwtUtil;
+
+    public record RegisterRequest(
+            @NotBlank @Email String email,
+            @NotBlank @Size(min = 6) String password,
+            @NotBlank String nom,
+            String academicLevel,
+            String currentTrack,
+            String city
+    ) {}
+
+    public record LoginRequest(
+            @NotBlank @Email String email,
+            @NotBlank String password
+    ) {}
+
+    @PostMapping("/register")
+    public ResponseEntity<?> register(@Valid @RequestBody RegisterRequest req) {
+        if (userRepo.existsByEmailIgnoreCase(req.email())) {
+            return ResponseEntity.status(HttpStatus.CONFLICT)
+                    .body(Map.of("error", "Un compte avec cet email existe déjà."));
+        }
+
+        User user = User.builder()
+                .email(req.email().trim().toLowerCase())
+                .passwordHash(passwordEncoder.encode(req.password()))
+                .nom(req.nom().trim())
+                .role("STUDENT")
+                .enabled(true)
+                .build();
+        user = userRepo.save(user);
+
+        StudentProfile profile = StudentProfile.builder()
+                .user(user)
+                .fullName(req.nom().trim())
+                .academicLevel(req.academicLevel() != null ? req.academicLevel() : "Bac")
+                .currentTrack(req.currentTrack() != null ? req.currentTrack() : "Non précisé")
+                .city(req.city() != null ? req.city() : "Tétouan")
+                .region("Tanger-Tétouan-Al Hoceïma")
+                .build();
+        profileRepo.save(profile);
+
+        String token = jwtUtil.generateToken(user.getId(), user.getEmail(), user.getRole());
+        return ResponseEntity.status(HttpStatus.CREATED).body(Map.of(
+                "token", token,
+                "user", Map.of(
+                        "id", user.getId(),
+                        "email", user.getEmail(),
+                        "nom", user.getNom(),
+                        "role", user.getRole()
+                )
+        ));
+    }
+
+    @PostMapping("/login")
+    public ResponseEntity<?> login(@Valid @RequestBody LoginRequest req) {
+        User user = userRepo.findByEmailIgnoreCase(req.email().trim())
+                .orElse(null);
+
+        if (user == null || user.getPasswordHash() == null ||
+                !passwordEncoder.matches(req.password(), user.getPasswordHash())) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+                    .body(Map.of("error", "Email ou mot de passe incorrect."));
+        }
+
+        if (!Boolean.TRUE.equals(user.getEnabled())) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN)
+                    .body(Map.of("error", "Compte désactivé. Contactez un administrateur."));
+        }
+
+        String token = jwtUtil.generateToken(user.getId(), user.getEmail(), user.getRole());
+        return ResponseEntity.ok(Map.of(
+                "token", token,
+                "user", Map.of(
+                        "id", user.getId(),
+                        "email", user.getEmail(),
+                        "nom", user.getNom() != null ? user.getNom() : user.getEmail(),
+                        "role", user.getRole()
+                )
+        ));
+    }
+
+    @GetMapping("/me")
+    public ResponseEntity<?> me(@AuthenticationPrincipal User user) {
+        if (user == null) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(Map.of("error", "Non authentifié"));
+        }
+        return ResponseEntity.ok(Map.of(
+                "id", user.getId(),
+                "email", user.getEmail(),
+                "nom", user.getNom() != null ? user.getNom() : "",
+                "role", user.getRole()
+        ));
+    }
+}

@@ -1,45 +1,49 @@
 # GENZPath — Discover. Choose. Grow. 🌟
 
-Plateforme créative d'orientation universitaire et professionnelle pour les lycéens et étudiants du **Maroc du Nord** (Tanger, Tétouan, Al Hoceima, Chefchaouen, Larache, Nador).
+Plateforme complète d'orientation universitaire, de découverte de concours et d'accompagnement pour les jeunes du **Maroc du Nord** et de tout le Maroc.
 
-Inspirée de l'esthétique marocaine (Zellige, bleu de Chefchaouen, or & sarcelle) avec une scène **3D interactive** (Three.js / React Three Fiber), un backend **Java 21 / Spring Boot 3**, et une base de données **PostgreSQL**.
+## Architecture Technique
+- **Frontend :** React 18 + Vite + Three.js (`@react-three/fiber`, `@react-three/drei`) + Axios
+- **Backend :** Java 17 + Spring Boot 3.2.5 + Spring Security (JWT) + Spring Data JPA + Jsoup + Apache PDFBox + Spring Scheduler
+- **Base de données :** PostgreSQL (`genzpath`)
 
-## Architecture
+## Modules Disponibles
+1. **Orientation & Exploration (Cœur existant préservé) :**
+   - Accueil immersif 3D (`/`)
+   - Test d'orientation & résultats (`/test`, `/resultats`)
+   - Annuaire des établissements (`/etablissements`), comparateur (`/comparer`), métiers (`/metiers`), événements (`/evenements`)
+2. **Espace Étudiant (`/dashboard`) & Authentification (`/login`) :**
+   - Profil académique complet, **Mon Parcours**, **Mes Candidatures** (6 statuts), **Tâches & Rappels**, **Favoris**, **Notifications**
+3. **GENZ Concours (`/concours`, `/concours/:id`) :**
+   - Agrégation automatisée (`@Scheduled` + déclenchement manuel) depuis les 4 sources primaires :
+     - **Tawjihnet** (`https://www.tawjihnet.net/`)
+     - **Maroc Concours** (`https://www.maroc-concour.com/`)
+     - **9rayti** (`https://www.9rayti.com/`)
+     - **Maroc Candidat** (`https://maroccandidat.com/`)
+   - Architecture modulaire par adaptateurs (`CompetitionSourceAdapter`), normalisation, détection de doublons, extraction PDF, traçabilité *Source de découverte* vs *Source officielle*, et workflow de vérification admin (`VERIFIED`, `PENDING_VERIFICATION`, `NEEDS_REVIEW`, `EXPIRED`, `REJECTED`).
+4. **GENZ Opportunities (`/opportunites`) :** 10 catégories d'opportunités (bourses, stages/PFE, bootcamps, hackathons, échanges...).
+5. **GENZ Preparation Center (`/preparation`) :** Ressources, PDF (upload sécurisé), guides et QCM interactifs avec suivi de progression.
+6. **Mon Passeport d'Orientation (`/passeport`) :** Synthèse numérique et imprimable pour les caravanes physiques.
+7. **Plan A / Plan B / Plan C (`/plans`) :** Planification stratégique de 3 parcours alternatifs.
+8. **GENZ Caravane Connect (`/caravane`) :** Gestion des caravanes physiques (avant, pendant, après) et fiches imprimables.
+9. **Communauté & Mentorat (`/communaute`) :** Discussions modérées, témoignages et mise en relation encadrée avec des mentors.
+10. **Tableau de Bord Administrateur (`/admin`) :** Statistiques, gestion des sources et journaux de collecte, validation des concours, opportunités, ressources PDF, caravanes, modération et notifications.
 
-- **`backend/`** — API REST Java 21 + Spring Boot 3.2.5 + Spring Data JPA + PostgreSQL (`http://localhost:8080/api`)
-  - `/api/filieres`, `/api/filieres/populaires`, `/api/filieres/code/{code}`
-  - `/api/etablissements`, `/api/etablissements/compare`, `/api/etablissements/villes`, `/api/etablissements/types`
-  - `/api/metiers`
-  - `/api/evenements`, `/api/evenements/categories`
-  - `/api/quiz/submit`
-- **`frontend/`** — React 18 + Vite + React Three Fiber (`@react-three/fiber`, `@react-three/drei`, `three`) + Axios (`http://localhost:5173`)
-  - Accueil avec scène 3D (étoiles marocaines à 8 branches, tuiles Zellige et orbes flottants)
-  - Test d'orientation interactif multi-étapes & page de résultats
-  - Annuaire des formations & établissements avec filtres (recherche, ville, type, filière)
-  - Comparateur côte à côte d'établissements
-  - Guide des métiers & fourchettes salariales au Maroc
-  - Agenda des événements, concours et journées portes ouvertes
+## Comptes de Démonstration (initialisés au démarrage du backend)
+- **Étudiant :** `student@genzpath.ma` / `Student@2026`
+- **Administrateur :** `admin@genzpath.ma` / `Admin@2026`
 
-## Démarrage rapide
-
-### 1. Base de données PostgreSQL
-Créez la base de données `genzpath` (ou utilisez `docker-compose up -d db`):
-```sql
-CREATE DATABASE genzpath;
-```
-Le fichier `backend/src/main/resources/schema.sql` initialise automatiquement les tables et les données de démonstration au démarrage du backend.
-
-### 2. Backend (Java 21 + Maven)
-```bash
-cd backend
-mvn spring-boot:run
-```
-L'API démarre sur `http://localhost:8080/api`.
-
-### 3. Frontend (Node.js + Vite)
-```bash
-cd frontend
-npm install
-npm run dev
-```
-L'application est accessible sur `http://localhost:5173`.
+## Démarrage
+1. **PostgreSQL :** Créer la base `genzpath` et configurer `POSTGRES_PASSWORD` (ou `spring.datasource.password` dans `backend/src/main/resources/application.properties`).
+2. **Backend :**
+   ```bash
+   cd backend
+   mvn spring-boot:run
+   ```
+3. **Frontend :**
+   ```bash
+   cd frontend
+   npm install
+   npm run dev
+   ```
+   Ouvrir `http://localhost:5173/`.

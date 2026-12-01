@@ -3,6 +3,9 @@ package ma.genzpath.repository;
 import ma.genzpath.model.QuizSession;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
+import java.util.List;
 
 @Repository
-public interface QuizSessionRepository extends JpaRepository<QuizSession, Long> {}
+public interface QuizSessionRepository extends JpaRepository<QuizSession, Long> {
+    List<QuizSession> findByUserIdOrderByCreatedAtDesc(Long userId);
+}

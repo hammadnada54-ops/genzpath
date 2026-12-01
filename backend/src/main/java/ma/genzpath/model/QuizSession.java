@@ -16,6 +16,9 @@ public class QuizSession {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    @Column(name = "user_id")
+    private Long userId;
+
     @Column(name = "session_token", length = 80)
     private String sessionToken;
 
@@ -36,6 +39,6 @@ public class QuizSession {
 
     @PrePersist
     public void prePersist() {
-        this.createdAt = LocalDateTime.now();
+        if (this.createdAt == null) this.createdAt = LocalDateTime.now();
     }
 }
