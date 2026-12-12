@@ -262,6 +262,9 @@ CREATE TABLE IF NOT EXISTS opportunities (
     id BIGSERIAL PRIMARY KEY,
     title VARCHAR(250) NOT NULL,
     category VARCHAR(80) NOT NULL,
+    company VARCHAR(150),
+    duration VARCHAR(80),
+    domain VARCHAR(120),
     description TEXT,
     eligibility_criteria TEXT,
     academic_level VARCHAR(80),
@@ -274,6 +277,10 @@ CREATE TABLE IF NOT EXISTS opportunities (
     verification_status VARCHAR(40) DEFAULT 'VERIFIED',
     created_at TIMESTAMP DEFAULT NOW()
 );
+
+ALTER TABLE opportunities ADD COLUMN IF NOT EXISTS company VARCHAR(150);
+ALTER TABLE opportunities ADD COLUMN IF NOT EXISTS duration VARCHAR(80);
+ALTER TABLE opportunities ADD COLUMN IF NOT EXISTS domain VARCHAR(120);
 
 -- ==========================================
 -- PART 5: GENZ PREPARATION CENTER

@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react'
 import axios from 'axios'
 import { useAuth } from '../context/AuthContext'
-import { FiMapPin, FiCalendar, FiBookmark, FiArrowRight } from 'react-icons/fi'
+import { FiMapPin, FiCalendar, FiBookmark, FiArrowRight, FiBriefcase, FiClock } from 'react-icons/fi'
 
 const CATEGORIES = [
   'Bourses et aides financières',
@@ -77,7 +77,7 @@ export default function Opportunites() {
 
         <div className="card" style={{ marginBottom: 24 }}>
           <div className="grid-4" style={{ gap: 12 }}>
-            <input placeholder="Rechercher une opportunité..." value={q} onChange={e => setQ(e.target.value)} />
+            <input placeholder="Rechercher (stage, entreprise, domaine...)" value={q} onChange={e => setQ(e.target.value)} />
             <select value={category} onChange={e => setCategory(e.target.value)}>
               <option value="">Toutes les catégories</option>
               {CATEGORIES.map(c => <option key={c} value={c}>{c}</option>)}
@@ -98,6 +98,9 @@ export default function Opportunites() {
                   <h3 style={{ color: 'var(--navy)', marginBottom: 8 }}>{o.title}</h3>
                   <p style={{ fontSize: 13, color: 'var(--muted)', marginBottom: 12 }}>{o.description}</p>
                   <div style={{ fontSize: 12, color: 'var(--muted)', lineHeight: 1.8 }}>
+                    {o.company && <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}><FiBriefcase /> {o.company}</div>}
+                    {o.duration && <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}><FiClock /> Durée : {o.duration}</div>}
+                    {o.domain && <div>Domaine : {o.domain}</div>}
                     <div>Niveau : {o.academicLevel || 'Tout niveau'}</div>
                     <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}><FiMapPin /> {o.location || 'Maroc'}</div>
                     <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}><FiCalendar /> Limite : <strong>{o.applicationDeadline || 'Ouvert'}</strong></div>
@@ -122,6 +125,9 @@ export default function Opportunites() {
               <h2 style={{ color: 'var(--navy)', marginBottom: 12 }}>{selected.title}</h2>
               <p style={{ fontSize: 14, marginBottom: 14 }}>{selected.description}</p>
               <div style={{ fontSize: 13, lineHeight: 1.8, marginBottom: 18 }}>
+                {selected.company && <div><strong>Entreprise / Organisme :</strong> {selected.company}</div>}
+                {selected.duration && <div><strong>Durée :</strong> {selected.duration}</div>}
+                {selected.domain && <div><strong>Domaine :</strong> {selected.domain}</div>}
                 <div><strong>Éligibilité :</strong> {selected.eligibilityCriteria || 'Non précisé'}</div>
                 <div><strong>Niveau académique :</strong> {selected.academicLevel || 'Non précisé'}</div>
                 <div><strong>Documents requis :</strong> {selected.requiredDocuments || 'Non précisé'}</div>

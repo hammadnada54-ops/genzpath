@@ -2,6 +2,7 @@ import { Routes, Route } from 'react-router-dom'
 import { AuthProvider } from './context/AuthContext'
 import Navbar from './components/Navbar'
 import Footer from './components/Footer'
+import PathyChat from './components/PathyChat'
 import Home from './pages/Home'
 import Quiz from './pages/Quiz'
 import Resultats from './pages/Resultats'
@@ -52,6 +53,7 @@ function App() {
           </Routes>
         </main>
         <Footer />
+        <PathyChat />
       </div>
     </AuthProvider>
   )

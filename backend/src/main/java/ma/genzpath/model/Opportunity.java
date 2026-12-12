@@ -23,6 +23,15 @@ public class Opportunity {
     @Column(nullable = false, length = 80)
     private String category;
 
+    @Column(length = 150)
+    private String company;
+
+    @Column(length = 80)
+    private String duration;
+
+    @Column(length = 120)
+    private String domain;
+
     @Column(columnDefinition = "TEXT")
     private String description;
 

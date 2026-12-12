@@ -10,8 +10,10 @@ import java.util.List;
 @Repository
 public interface OpportunityRepository extends JpaRepository<Opportunity, Long> {
 
+    boolean existsByTitleIgnoreCase(String title);
+
     @Query("SELECT o FROM Opportunity o WHERE " +
-           "(:q IS NULL OR LOWER(o.title) LIKE LOWER(CONCAT('%',:q,'%')) OR LOWER(o.description) LIKE LOWER(CONCAT('%',:q,'%'))) AND " +
+           "(:q IS NULL OR LOWER(o.title) LIKE LOWER(CONCAT('%',:q,'%')) OR LOWER(o.description) LIKE LOWER(CONCAT('%',:q,'%')) OR LOWER(COALESCE(o.company,'')) LIKE LOWER(CONCAT('%',:q,'%')) OR LOWER(COALESCE(o.domain,'')) LIKE LOWER(CONCAT('%',:q,'%'))) AND " +
            "(:category IS NULL OR o.category = :category) AND " +
            "(:level IS NULL OR LOWER(o.academicLevel) LIKE LOWER(CONCAT('%',:level,'%'))) AND " +
            "(:location IS NULL OR LOWER(o.location) LIKE LOWER(CONCAT('%',:location,'%'))) " +

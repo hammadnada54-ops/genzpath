@@ -1,8 +1,8 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useMemo } from 'react'
 import { Link } from 'react-router-dom'
 import axios from 'axios'
 import { useAuth } from '../context/AuthContext'
-import { FiMapPin, FiCalendar, FiBookmark, FiArrowRight } from 'react-icons/fi'
+import { FiMapPin, FiCalendar, FiBookmark, FiArrowRight, FiChevronLeft, FiChevronRight } from 'react-icons/fi'
 
 const VERIF_BADGES = {
   VERIFIED: { label: 'Vérifié Officiel', bg: '#d1fae5', color: '#065f46' },
@@ -10,6 +10,11 @@ const VERIF_BADGES = {
   NEEDS_REVIEW: { label: 'À vérifier', bg: '#fee2e2', color: '#991b1b' },
   EXPIRED: { label: 'Expiré', bg: '#f1f5f9', color: '#64748b' },
 }
+
+const MONTHS_FR = [
+  'Janvier', 'Février', 'Mars', 'Avril', 'Mai', 'Juin',
+  'Juillet', 'Août', 'Septembre', 'Octobre', 'Novembre', 'Décembre'
+]
 
 export default function Concours() {
   const { isAuthenticated } = useAuth()
@@ -22,6 +27,12 @@ export default function Concours() {
   const [status, setStatus] = useState('')
   const [onlyVerified, setOnlyVerified] = useState(false)
   const [feedback, setFeedback] = useState('')
+
+  // Interactive Calendar state
+  const [calDate, setCalDate] = useState(() => {
+    const now = new Date()
+    return new Date(now.getFullYear(), now.getMonth(), 1)
+  })
 
   useEffect(() => {
     loadConcours()
@@ -75,6 +86,34 @@ export default function Concours() {
     setTimeout(() => setFeedback(''), 3000)
   }
 
+  // Build calendar events map (YYYY-MM-DD -> events[])
+  const eventsByDate = useMemo(() => {
+    const map = {}
+    items.forEach(c => {
+      if (c.registrationDeadline) {
+        const key = String(c.registrationDeadline).slice(0, 10)
+        if (!map[key]) map[key] = []
+        map[key].push({ id: c.id, title: c.title, kind: 'Limite', color: '#2f4ed8' })
+      }
+      if (c.examDate) {
+        const key = String(c.examDate).slice(0, 10)
+        if (!map[key]) map[key] = []
+        map[key].push({ id: c.id, title: c.title, kind: 'Examen', color: '#c9960c' })
+      }
+    })
+    return map
+  }, [items])
+
+  const year = calDate.getFullYear()
+  const month = calDate.getMonth()
+  const firstDayOfMonth = new Date(year, month, 1).getDay() // 0=Sun..6=Sat
+  const startOffset = (firstDayOfMonth + 6) % 7 // Monday=0..Sunday=6
+  const daysInMonth = new Date(year, month + 1, 0).getDate()
+
+  const calendarCells = []
+  for (let i = 0; i < startOffset; i++) calendarCells.push(null)
+  for (let d = 1; d <= daysInMonth; d++) calendarCells.push(d)
+
   return (
     <div style={{ minHeight: '100vh', background: 'var(--cream)', paddingTop: 90 }}>
       <div style={{ background: 'var(--g-hero)', padding: '40px 20px', textAlign: 'center', color: 'white' }}>
@@ -82,8 +121,8 @@ export default function Concours() {
           DISCOVER. PREPARE. APPLY.
         </div>
         <h1 style={{ color: 'white', marginBottom: 8 }}>GENZ Concours</h1>
-        <p style={{ opacity: 0.85, maxWidth: 640, margin: '0 auto', fontSize: 14 }}>
-          Centralisation automatique des concours marocains depuis Tawjihnet, Maroc Concours, 9rayti & Maroc Candidat
+        <p style={{ opacity: 0.85, maxWidth: 600, margin: '0 auto', fontSize: 14 }}>
+          Découvre les concours ouverts, prépare ton dossier et suis tes échéances.
         </p>
       </div>
 
@@ -152,9 +191,6 @@ export default function Concours() {
                         <h3 style={{ fontSize: 17, margin: 0 }}>{c.title}</h3>
                       </Link>
                     </div>
-                    <div style={{ fontSize: 12, color: 'var(--muted)' }}>
-                      Source : <strong>{c.discoverySourceName || 'Agrégateur'}</strong>
-                    </div>
                   </div>
 
                   <div style={{ display: 'flex', gap: 16, flexWrap: 'wrap', fontSize: 13, color: 'var(--muted)', marginBottom: 14 }}>
@@ -174,19 +210,56 @@ export default function Concours() {
             })}
           </div>
         ) : (
-          <div className="grid-auto">
-            {items.map(c => (
-              <div key={c.id} className="card" style={{ borderTop: '4px solid var(--gold)' }}>
-                <div style={{ fontSize: 13, fontWeight: 700, color: 'var(--blue)', marginBottom: 6 }}>
-                  Limite : {c.registrationDeadline || 'Date à vérifier'}
-                </div>
-                <h3 style={{ color: 'var(--navy)', marginBottom: 6, fontSize: 16 }}>{c.title}</h3>
-                <div style={{ fontSize: 13, color: 'var(--muted)', marginBottom: 12 }}>
-                  {c.institutionName} · {c.city} · {c.academicLevel}
-                </div>
-                <Link to={`/concours/${c.id}`} className="btn btn-sm btn-blue">Détails <FiArrowRight /></Link>
-              </div>
-            ))}
+          /* Real Interactive Monthly Calendar */
+          <div className="card">
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 20, flexWrap: 'wrap', gap: 12 }}>
+              <button onClick={() => setCalDate(new Date(year, month - 1, 1))} className="btn btn-sm" style={{ background: 'var(--gray-100)', color: 'var(--navy)' }}>
+                <FiChevronLeft /> Précédent
+              </button>
+              <h2 style={{ color: 'var(--navy)', margin: 0 }}>{MONTHS_FR[month]} {year}</h2>
+              <button onClick={() => setCalDate(new Date(year, month + 1, 1))} className="btn btn-sm" style={{ background: 'var(--gray-100)', color: 'var(--navy)' }}>
+                Suivant <FiChevronRight />
+              </button>
+            </div>
+
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(7, minmax(0, 1fr))', gap: 6, marginBottom: 6 }}>
+              {['Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam', 'Dim'].map(d => (
+                <div key={d} style={{ textAlign: 'center', fontSize: 12, fontWeight: 700, color: 'var(--muted)', padding: '6px 0' }}>{d}</div>
+              ))}
+            </div>
+
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(7, minmax(0, 1fr))', gap: 6 }}>
+              {calendarCells.map((day, idx) => {
+                if (!day) return <div key={`empty-${idx}`} style={{ minHeight: 86, background: 'var(--gray-50)', borderRadius: 10 }} />
+                const dateKey = `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`
+                const dayEvents = eventsByDate[dateKey] || []
+                return (
+                  <div key={dateKey} style={{
+                    minHeight: 86, padding: 6, borderRadius: 10,
+                    border: '1px solid var(--gray-200)', background: 'white',
+                    display: 'flex', flexDirection: 'column', gap: 4, overflow: 'hidden',
+                  }}>
+                    <div style={{ fontSize: 12, fontWeight: 700, color: 'var(--navy)' }}>{day}</div>
+                    {dayEvents.map((ev, i) => (
+                      <Link
+                        key={`${ev.id}-${i}`}
+                        to={`/concours/${ev.id}`}
+                        title={`${ev.kind} : ${ev.title}`}
+                        style={{
+                          display: 'block', fontSize: 10, fontWeight: 600,
+                          padding: '3px 5px', borderRadius: 6,
+                          background: ev.color, color: 'white',
+                          textDecoration: 'none', whiteSpace: 'nowrap',
+                          overflow: 'hidden', textOverflow: 'ellipsis',
+                        }}
+                      >
+                        {ev.kind}: {ev.title}
+                      </Link>
+                    ))}
+                  </div>
+                )
+              })}
+            </div>
           </div>
         )}
       </div>
