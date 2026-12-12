@@ -1,15 +1,17 @@
 package ma.genzpath.controller;
 
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.Size;
+import jakarta.validation.constraints.Pattern;
 import lombok.RequiredArgsConstructor;
 import ma.genzpath.model.StudentProfile;
 import ma.genzpath.model.User;
 import ma.genzpath.repository.StudentProfileRepository;
 import ma.genzpath.repository.UserRepository;
 import ma.genzpath.security.JwtUtil;
+import ma.genzpath.security.RateLimiterService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -23,36 +25,63 @@ import java.util.Map;
 @RequiredArgsConstructor
 public class AuthController {
 
+    private static final String EMAIL_REGEX = "^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$";
+    private static final String PASSWORD_REGEX = "^(?=.*[A-Z])(?=.*\\d)(?=.*[?#@!$%^&*()_+\\-=\\[\\]{};':\"\\\\|,.<>\\/?~`]).{8,}$";
+
     private final UserRepository userRepo;
     private final StudentProfileRepository profileRepo;
     private final PasswordEncoder passwordEncoder;
     private final JwtUtil jwtUtil;
+    private final RateLimiterService rateLimiter;
 
     public record RegisterRequest(
-            @NotBlank @Email String email,
-            @NotBlank @Size(min = 6) String password,
-            @NotBlank String nom,
+            @NotBlank(message = "L'adresse email est obligatoire.")
+            @Email(regexp = EMAIL_REGEX, message = "Adresse email invalide.")
+            String email,
+
+            @NotBlank(message = "Le mot de passe est obligatoire.")
+            @Pattern(regexp = PASSWORD_REGEX, message = "Le mot de passe doit contenir au moins 8 caractères, 1 majuscule, 1 chiffre et 1 caractère spécial.")
+            String password,
+
+            @NotBlank(message = "Le nom complet est obligatoire.")
+            String nom,
+
             String academicLevel,
             String currentTrack,
             String city
     ) {}
 
     public record LoginRequest(
-            @NotBlank @Email String email,
-            @NotBlank String password
+            @NotBlank(message = "L'adresse email est obligatoire.")
+            @Email(regexp = EMAIL_REGEX, message = "Adresse email invalide.")
+            String email,
+
+            @NotBlank(message = "Le mot de passe est obligatoire.")
+            String password
     ) {}
 
     @PostMapping("/register")
-    public ResponseEntity<?> register(@Valid @RequestBody RegisterRequest req) {
-        if (userRepo.existsByEmailIgnoreCase(req.email())) {
+    public ResponseEntity<?> register(@Valid @RequestBody RegisterRequest req, HttpServletRequest httpReq) {
+        if (!rateLimiter.isAllowed("register:" + getClientIp(httpReq))) {
+            return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS)
+                    .body(Map.of("error", "Trop de tentatives. Veuillez réessayer dans une minute."));
+        }
+
+        String cleanEmail = req.email().trim().toLowerCase();
+        if (userRepo.existsByEmailIgnoreCase(cleanEmail)) {
             return ResponseEntity.status(HttpStatus.CONFLICT)
                     .body(Map.of("error", "Un compte avec cet email existe déjà."));
         }
 
+        String cleanNom = sanitize(req.nom());
+        if (cleanNom.isBlank()) {
+            return ResponseEntity.badRequest().body(Map.of("error", "Le nom complet est invalide."));
+        }
+
         User user = User.builder()
-                .email(req.email().trim().toLowerCase())
+                .email(cleanEmail)
                 .passwordHash(passwordEncoder.encode(req.password()))
-                .nom(req.nom().trim())
+                .nom(cleanNom)
                 .role("STUDENT")
                 .enabled(true)
                 .build();
@@ -60,10 +89,10 @@ public class AuthController {
 
         StudentProfile profile = StudentProfile.builder()
                 .user(user)
-                .fullName(req.nom().trim())
-                .academicLevel(req.academicLevel() != null ? req.academicLevel() : "Bac")
-                .currentTrack(req.currentTrack() != null ? req.currentTrack() : "Non précisé")
-                .city(req.city() != null ? req.city() : "Tétouan")
+                .fullName(cleanNom)
+                .academicLevel(req.academicLevel() != null ? sanitize(req.academicLevel()) : "Bac")
+                .currentTrack(req.currentTrack() != null ? sanitize(req.currentTrack()) : "Non précisé")
+                .city(req.city() != null ? sanitize(req.city()) : "Tétouan")
                 .region("Tanger-Tétouan-Al Hoceïma")
                 .build();
         profileRepo.save(profile);
@@ -81,9 +110,13 @@ public class AuthController {
     }
 
     @PostMapping("/login")
-    public ResponseEntity<?> login(@Valid @RequestBody LoginRequest req) {
-        User user = userRepo.findByEmailIgnoreCase(req.email().trim())
-                .orElse(null);
+    public ResponseEntity<?> login(@Valid @RequestBody LoginRequest req, HttpServletRequest httpReq) {
+        if (!rateLimiter.isAllowed("login:" + getClientIp(httpReq))) {
+            return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS)
+                    .body(Map.of("error", "Trop de tentatives de connexion. Veuillez réessayer dans une minute."));
+        }
+
+        User user = userRepo.findByEmailIgnoreCase(req.email().trim()).orElse(null);
 
         if (user == null || user.getPasswordHash() == null ||
                 !passwordEncoder.matches(req.password(), user.getPasswordHash())) {
@@ -119,5 +152,18 @@ public class AuthController {
                 "nom", user.getNom() != null ? user.getNom() : "",
                 "role", user.getRole()
         ));
+    }
+
+    private String sanitize(String input) {
+        if (input == null) return "";
+        return input.replaceAll("<[^>]*>", "").replaceAll("[<>\"']", "").trim();
+    }
+
+    private String getClientIp(HttpServletRequest request) {
+        String forwarded = request.getHeader("X-Forwarded-For");
+        if (forwarded != null && !forwarded.isBlank()) {
+            return forwarded.split(",")[0].trim();
+        }
+        return request.getRemoteAddr() != null ? request.getRemoteAddr() : "unknown";
     }
 }

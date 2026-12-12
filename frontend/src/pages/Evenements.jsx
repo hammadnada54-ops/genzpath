@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react'
 import axios from 'axios'
+import { FiMapPin } from 'react-icons/fi'
 
 const API = '/api'
 
@@ -37,96 +38,58 @@ export default function Evenements() {
     const params = activeCat ? { categorie: activeCat } : {}
     axios.get(`${API}/evenements`, { params })
       .then(r => setEvents(r.data))
-      .catch(() => {
-        setEvents(activeCat ? FALLBACK_EVENTS.filter(e => e.categorie === activeCat) : FALLBACK_EVENTS)
-      })
+      .catch(() => setEvents(activeCat ? FALLBACK_EVENTS.filter(e => e.categorie === activeCat) : FALLBACK_EVENTS))
       .finally(() => setLoading(false))
   }, [activeCat])
 
   return (
-    <div style={{ minHeight: '100vh', background: 'var(--cream)', paddingTop: 100 }}>
-      {/* Header */}
-      <div style={{
-        background: 'var(--g-hero)', padding: '48px 24px',
-        textAlign: 'center', position: 'relative', overflow: 'hidden',
-      }}>
-        <div style={{ position: 'absolute', inset: 0, opacity: 0.05, backgroundImage: `url("data:image/svg+xml,%3Csvg width='40' height='40' viewBox='0 0 40 40' xmlns='http://www.w3.org/2000/svg'%3E%3Cpolygon points='20,2 38,20 20,38 2,20' fill='none' stroke='white' stroke-width='0.6'/%3E%3C/svg%3E")` }} />
-        <div style={{ position: 'relative' }}>
-          <h1 style={{ color: 'white', marginBottom: 8 }}>📅 Événements & Actualités</h1>
-          <p style={{ color: 'rgba(255,255,255,0.75)' }}>
-            Ne manque aucun concours, salon ou journée portes ouvertes dans le Nord
-          </p>
-        </div>
+    <div style={{ minHeight: '100vh', background: 'var(--cream)', paddingTop: 90 }}>
+      <div style={{ background: 'var(--g-hero)', padding: '40px 20px', textAlign: 'center', color: 'white' }}>
+        <h1 style={{ color: 'white', marginBottom: 8 }}>Événements & Actualités</h1>
+        <p style={{ opacity: 0.85, fontSize: 15 }}>Ne manque aucun concours, salon ou journée portes ouvertes dans le Nord</p>
       </div>
 
-      <div style={{ maxWidth: 960, margin: '0 auto', padding: '40px 24px' }}>
-        {/* Category tabs */}
-        <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', marginBottom: 32, justifyContent: 'center' }}>
-          <button
-            onClick={() => setActiveCat('')}
-            style={{
-              padding: '9px 18px', borderRadius: 50,
-              border: activeCat === '' ? '2px solid var(--blue)' : '1.5px solid var(--gray-200)',
-              background: activeCat === '' ? 'var(--blue)' : 'white',
-              color: activeCat === '' ? 'white' : 'var(--text)',
-              fontWeight: activeCat === '' ? 600 : 500, fontSize: 14, cursor: 'pointer',
-            }}
-          >Tous</button>
+      <div className="container" style={{ maxWidth: 960, padding: '32px 16px 64px' }}>
+        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 24, justifyContent: 'center' }}>
+          <button onClick={() => setActiveCat('')} className={`btn btn-sm ${activeCat === '' ? 'btn-blue' : ''}`}
+            style={{ background: activeCat === '' ? undefined : 'white', color: activeCat === '' ? 'white' : 'var(--text)', border: '1.5px solid var(--gray-200)' }}>
+            Tous
+          </button>
           {categories.map(cat => (
-            <button
-              key={cat}
-              onClick={() => setActiveCat(cat)}
-              style={{
-                padding: '9px 18px', borderRadius: 50,
-                border: activeCat === cat ? '2px solid var(--blue)' : '1.5px solid var(--gray-200)',
-                background: activeCat === cat ? 'var(--blue)' : 'white',
-                color: activeCat === cat ? 'white' : 'var(--text)',
-                fontWeight: activeCat === cat ? 600 : 500, fontSize: 14, cursor: 'pointer',
-              }}
-            >{cat}</button>
+            <button key={cat} onClick={() => setActiveCat(cat)} className={`btn btn-sm ${activeCat === cat ? 'btn-blue' : ''}`}
+              style={{ background: activeCat === cat ? undefined : 'white', color: activeCat === cat ? 'white' : 'var(--text)', border: '1.5px solid var(--gray-200)' }}>
+              {cat}
+            </button>
           ))}
         </div>
 
-        {loading ? (
-          <div className="spinner" />
-        ) : events.length === 0 ? (
-          <div style={{ textAlign: 'center', padding: '60px 24px', color: 'var(--muted)' }}>
-            <div style={{ fontSize: 48, marginBottom: 12 }}>📅</div>
+        {loading ? <div className="spinner" /> : events.length === 0 ? (
+          <div className="card" style={{ textAlign: 'center', padding: 48, color: 'var(--muted)' }}>
             <h3>Aucun événement trouvé</h3>
           </div>
         ) : (
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
             {events.map(ev => {
               const cc = CAT_COLORS[ev.categorie] || { bg: 'var(--gray-100)', text: 'var(--navy)' }
               return (
-                <div key={ev.id} className="card" style={{
-                  display: 'flex', gap: 20, alignItems: 'center', flexWrap: 'wrap',
-                  padding: '22px 26px',
-                }}>
-                  {/* Date box */}
+                <div key={ev.id} className="card" style={{ display: 'flex', gap: 18, alignItems: 'center', flexWrap: 'wrap' }}>
                   <div style={{
-                    minWidth: 74, padding: '12px 16px', borderRadius: 16,
+                    minWidth: 70, padding: '12px 14px', borderRadius: 14,
                     background: 'linear-gradient(135deg, var(--navy), var(--blue))',
                     color: 'white', textAlign: 'center', flexShrink: 0,
                   }}>
-                    <div style={{ fontSize: 26, fontWeight: 800, lineHeight: 1 }}>{ev.jour}</div>
-                    <div style={{ fontSize: 12, textTransform: 'uppercase', letterSpacing: '0.1em', color: 'var(--gold-lt)', marginTop: 4 }}>
-                      {ev.mois}
-                    </div>
+                    <div style={{ fontSize: 24, fontWeight: 800, lineHeight: 1 }}>{ev.jour}</div>
+                    <div style={{ fontSize: 11, textTransform: 'uppercase', letterSpacing: '0.1em', color: 'var(--gold-lt)', marginTop: 4 }}>{ev.mois}</div>
                   </div>
 
-                  {/* Content */}
-                  <div style={{ flex: 1, minWidth: 220 }}>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap', marginBottom: 6 }}>
+                  <div style={{ flex: 1, minWidth: 200 }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap', marginBottom: 6 }}>
                       <h3 style={{ color: 'var(--navy)', margin: 0 }}>{ev.titre}</h3>
-                      <span style={{
-                        padding: '3px 10px', borderRadius: 50, fontSize: 11, fontWeight: 600,
-                        background: cc.bg, color: cc.text,
-                      }}>{ev.categorie}</span>
+                      <span className="badge" style={{ background: cc.bg, color: cc.text }}>{ev.categorie}</span>
                     </div>
                     <p style={{ color: 'var(--muted)', fontSize: 14, margin: '0 0 8px' }}>{ev.description}</p>
-                    <div style={{ fontSize: 13, color: 'var(--teal)', fontWeight: 500 }}>
-                      📍 {ev.lieu}
+                    <div style={{ fontSize: 13, color: 'var(--teal)', fontWeight: 500, display: 'inline-flex', alignItems: 'center', gap: 4 }}>
+                      <FiMapPin /> {ev.lieu}
                     </div>
                   </div>
                 </div>

@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react'
 import { Link } from 'react-router-dom'
 import axios from 'axios'
 import { useAuth } from '../context/AuthContext'
+import { FiRefreshCw } from 'react-icons/fi'
 
 export default function AdminDashboard() {
   const { isAuthenticated, isAdmin } = useAuth()
@@ -12,12 +13,10 @@ export default function AdminDashboard() {
   const [competitions, setCompetitions] = useState([])
   const [students, setStudents] = useState([])
   const [posts, setPosts] = useState([])
-  const [mentors, setMentors] = useState([])
   const [caravanes, setCaravanes] = useState([])
   const [msg, setMsg] = useState('')
   const [collecting, setCollecting] = useState(false)
 
-  // Forms
   const [newSource, setNewSource] = useState({ name: '', url: '', category: 'Agrégateur Orientation & Concours', collectionMethod: 'HTML', adapterKey: 'generic', frequencyMinutes: 60 })
   const [newOpp, setNewOpp] = useState({ title: '', category: 'Bourses et aides financières', description: '', academicLevel: 'Bac', location: 'Maroc', applicationDeadline: '', applicationLink: '' })
   const [newPrep, setNewPrep] = useState({ title: '', resourceType: 'PDF', institution: '', subject: '', academicLevel: 'Bac', description: '', fileUrl: '', fileName: '' })
@@ -30,14 +29,13 @@ export default function AdminDashboard() {
 
   async function loadAdminData() {
     try {
-      const [st, src, lg, comp, stu, pst, mnt, car] = await Promise.all([
+      const [st, src, lg, comp, stu, pst, car] = await Promise.all([
         axios.get('/api/admin/stats'),
         axios.get('/api/admin/concours/sources'),
         axios.get('/api/admin/concours/logs'),
         axios.get('/api/admin/concours'),
         axios.get('/api/admin/students'),
         axios.get('/api/admin/communaute/posts'),
-        axios.get('/api/admin/mentors'),
         axios.get('/api/caravanes'),
       ])
       setStats(st.data || {})
@@ -46,7 +44,6 @@ export default function AdminDashboard() {
       setCompetitions(comp.data || [])
       setStudents(stu.data || [])
       setPosts(pst.data || [])
-      setMentors(mnt.data || [])
       setCaravanes(car.data || [])
     } catch {
       setMsg('Erreur de chargement des données admin.')
@@ -68,7 +65,7 @@ export default function AdminDashboard() {
     setCollecting(true)
     try {
       await axios.post('/api/admin/concours/collect-all')
-      setMsg('✅ Collecte lancée sur toutes les sources actives.')
+      setMsg('Collecte lancée sur toutes les sources actives.')
       await loadAdminData()
     } finally {
       setCollecting(false)
@@ -105,14 +102,14 @@ export default function AdminDashboard() {
     e.preventDefault()
     await axios.post('/api/admin/preparation', newPrep)
     setNewPrep({ title: '', resourceType: 'PDF', institution: '', subject: '', academicLevel: 'Bac', description: '', fileUrl: '', fileName: '' })
-    setMsg('✅ Ressource ajoutée au Preparation Center !')
+    setMsg('Ressource ajoutée au Preparation Center.')
   }
 
   async function createOpp(e) {
     e.preventDefault()
     await axios.post('/api/admin/opportunites', newOpp)
     setNewOpp({ title: '', category: 'Bourses et aides financières', description: '', academicLevel: 'Bac', location: 'Maroc', applicationDeadline: '', applicationLink: '' })
-    setMsg('✅ Opportunité publiée !')
+    setMsg('Opportunité publiée.')
   }
 
   async function createCaravane(e) {
@@ -130,69 +127,66 @@ export default function AdminDashboard() {
   async function sendBroadcast(e) {
     e.preventDefault()
     const res = await axios.post('/api/admin/notifications/broadcast', broadcast)
-    setMsg(`🔔 Notification envoyée à ${res.data.sent} étudiants !`)
+    setMsg(`Notification envoyée à ${res.data.sent} étudiants.`)
     setBroadcast({ title: '', message: '', type: 'SYSTEM', link: '/concours' })
   }
 
   if (!isAuthenticated || !isAdmin) {
     return (
-      <div style={{ minHeight: '100vh', background: 'var(--cream)', paddingTop: 140, textAlign: 'center', padding: '140px 24px' }}>
-        <div style={{ fontSize: 56, marginBottom: 12 }}>🛡️</div>
+      <div style={{ minHeight: '100vh', background: 'var(--cream)', padding: '130px 20px', textAlign: 'center' }}>
         <h2>Accès Administrateur Requis</h2>
         <p style={{ color: 'var(--muted)', marginBottom: 20 }}>Connecte-toi avec un compte administrateur (ex: admin@genzpath.ma).</p>
-        <Link to="/login" className="btn btn-primary">Se connecter →</Link>
+        <Link to="/login" className="btn btn-primary">Se connecter</Link>
       </div>
     )
   }
 
   return (
-    <div style={{ minHeight: '100vh', background: 'var(--cream)', paddingTop: 100 }}>
-      <div style={{ background: 'var(--g-hero)', padding: '44px 24px', color: 'white' }}>
+    <div style={{ minHeight: '100vh', background: 'var(--cream)', paddingTop: 90 }}>
+      <div style={{ background: 'var(--g-hero)', padding: '36px 20px', color: 'white' }}>
         <div className="container" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12 }}>
           <div>
-            <div style={{ fontSize: 12, color: 'var(--gold-lt)', fontWeight: 600 }}>ADMINISTRATION GENZ PATH</div>
-            <h1 style={{ color: 'white', margin: '4px 0' }}>🛡️ Tableau de Bord Administrateur</h1>
+            <div style={{ fontSize: 11, color: 'var(--gold-lt)', fontWeight: 600 }}>ADMINISTRATION GENZ PATH</div>
+            <h1 style={{ color: 'white', margin: '4px 0' }}>Tableau de Bord Administrateur</h1>
           </div>
           <button onClick={collectAll} disabled={collecting} className="btn btn-primary btn-sm">
-            {collecting ? '⏳ Collecte en cours...' : '🔄 Collecter toutes les sources'}
+            <FiRefreshCw /> {collecting ? 'Collecte en cours...' : 'Collecter toutes les sources'}
           </button>
         </div>
       </div>
 
-      <div className="container" style={{ padding: '32px 24px 80px' }}>
+      <div className="container" style={{ padding: '28px 16px 64px' }}>
         {msg && <div className="card" style={{ borderColor: 'var(--teal)', marginBottom: 20, padding: 14 }}>{msg}</div>}
 
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 24 }}>
           {[
-            ['overview', '📊 Statistiques'],
-            ['sources', `🌐 Sources Concours (${sources.length})`],
-            ['concours', `🏆 Annonces Concours (${competitions.length})`],
-            ['resources', '📚 Opportunités & Prépa'],
-            ['caravanes', `🚐 Caravanes (${caravanes.length})`],
-            ['community', `🤝 Modération & Étudiants`],
+            ['overview', 'Statistiques'],
+            ['sources', `Sources Concours (${sources.length})`],
+            ['concours', `Annonces Concours (${competitions.length})`],
+            ['resources', 'Opportunités & Prépa'],
+            ['caravanes', `Caravanes (${caravanes.length})`],
+            ['community', 'Modération & Étudiants'],
           ].map(([k, label]) => (
             <button key={k} onClick={() => setTab(k)} className={`btn btn-sm ${tab === k ? 'btn-blue' : ''}`}
-              style={{ background: tab === k ? undefined : 'white', color: tab === k ? 'white' : 'var(--text)' }}>
+              style={{ background: tab === k ? undefined : 'white', color: tab === k ? 'white' : 'var(--text)', border: '1.5px solid var(--gray-200)' }}>
               {label}
             </button>
           ))}
         </div>
 
-        {/* OVERVIEW */}
         {tab === 'overview' && (
           <div className="grid-4">
             {[
-              ['Étudiants inscrits', stats.totalStudents ?? 0, '🎓'],
-              ['Concours vérifiés', stats.totalPublishedCompetitions ?? 0, '✅'],
-              ['Concours en attente', stats.pendingCompetitions ?? 0, '⏳'],
-              ['Opportunités actives', stats.activeOpportunities ?? 0, '🚀'],
-              ['Échéances (14j)', stats.upcomingDeadlines ?? 0, '📅'],
-              ['Participants Caravane', stats.caravaneParticipants ?? 0, '🚐'],
-              ['Candidatures suivies', stats.totalApplications ?? 0, '📝'],
-              ['Posts à modérer', stats.pendingPosts ?? 0, '💬'],
-            ].map(([label, val, ico]) => (
+              ['Étudiants inscrits', stats.totalStudents ?? 0],
+              ['Concours vérifiés', stats.totalPublishedCompetitions ?? 0],
+              ['Concours en attente', stats.pendingCompetitions ?? 0],
+              ['Opportunités actives', stats.activeOpportunities ?? 0],
+              ['Échéances (14j)', stats.upcomingDeadlines ?? 0],
+              ['Participants Caravane', stats.caravaneParticipants ?? 0],
+              ['Candidatures suivies', stats.totalApplications ?? 0],
+              ['Posts à modérer', stats.pendingPosts ?? 0],
+            ].map(([label, val]) => (
               <div key={label} className="card" style={{ textAlign: 'center' }}>
-                <div style={{ fontSize: 32 }}>{ico}</div>
                 <div style={{ fontSize: 30, fontWeight: 800, color: 'var(--navy)' }}>{val}</div>
                 <div style={{ fontSize: 13, color: 'var(--muted)' }}>{label}</div>
               </div>
@@ -200,11 +194,10 @@ export default function AdminDashboard() {
           </div>
         )}
 
-        {/* SOURCES */}
         {tab === 'sources' && (
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
             <div className="card">
-              <h3 style={{ color: 'var(--navy)', marginBottom: 12 }}>➕ Ajouter une source d'agrégation</h3>
+              <h3 style={{ color: 'var(--navy)', marginBottom: 12 }}>Ajouter une source d'agrégation</h3>
               <form onSubmit={addSource} className="grid-3" style={{ gap: 10 }}>
                 <input required placeholder="Nom de la source" value={newSource.name} onChange={e => setNewSource({ ...newSource, name: e.target.value })} />
                 <input required placeholder="URL (https://...)" value={newSource.url} onChange={e => setNewSource({ ...newSource, url: e.target.value })} />
@@ -217,15 +210,15 @@ export default function AdminDashboard() {
 
             {sources.map(s => (
               <div key={s.id} className="card" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12 }}>
-                <div>
+                <div style={{ minWidth: 0 }}>
                   <strong style={{ color: 'var(--navy)', fontSize: 16 }}>{s.name}</strong>{' '}
                   <span className={`badge ${s.active ? 'badge-green' : 'badge-gold'}`}>{s.active ? 'Active' : 'Inactive'}</span>
-                  <div style={{ fontSize: 12, color: 'var(--muted)' }}>{s.url} · Méthode: {s.collectionMethod} · Découverts: {s.discoveredCount}</div>
+                  <div style={{ fontSize: 12, color: 'var(--muted)', wordBreak: 'break-all' }}>{s.url} · Méthode: {s.collectionMethod} · Découverts: {s.discoveredCount}</div>
                   <div style={{ fontSize: 12, color: 'var(--muted)' }}>Dernier statut: {s.lastStatus} {s.lastError ? `(${s.lastError})` : ''}</div>
                 </div>
                 <div style={{ display: 'flex', gap: 8 }}>
-                  <button onClick={() => collectSource(s.id)} disabled={collecting} className="btn btn-sm btn-blue">🔄 Collecter</button>
-                  <button onClick={() => toggleSource(s)} className="btn btn-sm" style={{ background: 'var(--gray-100)' }}>
+                  <button onClick={() => collectSource(s.id)} disabled={collecting} className="btn btn-sm btn-blue">Collecter</button>
+                  <button onClick={() => toggleSource(s)} className="btn btn-sm" style={{ background: 'var(--gray-100)', color: 'var(--text)' }}>
                     {s.active ? 'Désactiver' : 'Activer'}
                   </button>
                 </div>
@@ -233,22 +226,21 @@ export default function AdminDashboard() {
             ))}
 
             <div className="card">
-              <h3 style={{ color: 'var(--navy)', marginBottom: 12 }}>📜 Journaux de collecte</h3>
+              <h3 style={{ color: 'var(--navy)', marginBottom: 12 }}>Journaux de collecte</h3>
               {logs.map(l => (
                 <div key={l.id} style={{ fontSize: 12, padding: '8px 0', borderBottom: '1px solid var(--gray-100)' }}>
-                  <strong>{l.sourceName}</strong> [{l.status}] — Trouvés: {l.itemsFound}, Créés: {l.itemsCreated}, Doublons: {l.duplicatesSkipped} {l.errorMessage && `— ⚠️ ${l.errorMessage}`}
+                  <strong>{l.sourceName}</strong> [{l.status}] — Trouvés: {l.itemsFound}, Créés: {l.itemsCreated}, Doublons: {l.duplicatesSkipped} {l.errorMessage && `— ${l.errorMessage}`}
                 </div>
               ))}
             </div>
           </div>
         )}
 
-        {/* COMPETITIONS REVIEW */}
         {tab === 'concours' && (
           <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
             {competitions.map(c => (
               <div key={c.id} className="card" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12 }}>
-                <div style={{ flex: 1, minWidth: 240 }}>
+                <div style={{ flex: 1, minWidth: 220 }}>
                   <span className="badge badge-gold" style={{ marginRight: 8 }}>{c.verificationStatus}</span>
                   <strong style={{ color: 'var(--navy)' }}>{c.title}</strong>
                   <div style={{ fontSize: 12, color: 'var(--muted)', marginTop: 4 }}>
@@ -256,20 +248,19 @@ export default function AdminDashboard() {
                   </div>
                 </div>
                 <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-                  <button onClick={() => verifyComp(c.id, 'VERIFIED')} className="btn btn-sm btn-primary">✅ Approuver</button>
-                  <button onClick={() => verifyComp(c.id, 'NEEDS_REVIEW')} className="btn btn-sm btn-blue">⚠️ À revoir</button>
-                  <button onClick={() => verifyComp(c.id, 'REJECTED')} className="btn btn-sm" style={{ background: '#fee2e2', color: '#991b1b' }}>✕ Rejeter</button>
+                  <button onClick={() => verifyComp(c.id, 'VERIFIED')} className="btn btn-sm btn-primary">Approuver</button>
+                  <button onClick={() => verifyComp(c.id, 'NEEDS_REVIEW')} className="btn btn-sm btn-blue">À revoir</button>
+                  <button onClick={() => verifyComp(c.id, 'REJECTED')} className="btn btn-sm" style={{ background: '#fee2e2', color: '#991b1b' }}>Rejeter</button>
                 </div>
               </div>
             ))}
           </div>
         )}
 
-        {/* OPPORTUNITIES & PREP */}
         {tab === 'resources' && (
           <div className="grid-2" style={{ alignItems: 'start' }}>
             <div className="card">
-              <h3 style={{ color: 'var(--navy)', marginBottom: 12 }}>🚀 Publier une Opportunité</h3>
+              <h3 style={{ color: 'var(--navy)', marginBottom: 12 }}>Publier une Opportunité</h3>
               <form onSubmit={createOpp} style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
                 <input required placeholder="Titre" value={newOpp.title} onChange={e => setNewOpp({ ...newOpp, title: e.target.value })} />
                 <input required placeholder="Catégorie" value={newOpp.category} onChange={e => setNewOpp({ ...newOpp, category: e.target.value })} />
@@ -283,7 +274,7 @@ export default function AdminDashboard() {
             </div>
 
             <div className="card">
-              <h3 style={{ color: 'var(--navy)', marginBottom: 12 }}>📚 Ajouter Ressource Prépa + Upload PDF</h3>
+              <h3 style={{ color: 'var(--navy)', marginBottom: 12 }}>Ajouter Ressource Prépa + Upload PDF</h3>
               <form onSubmit={createPrep} style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
                 <input required placeholder="Titre de la ressource" value={newPrep.title} onChange={e => setNewPrep({ ...newPrep, title: e.target.value })} />
                 <select value={newPrep.resourceType} onChange={e => setNewPrep({ ...newPrep, resourceType: e.target.value })}>
@@ -300,10 +291,9 @@ export default function AdminDashboard() {
           </div>
         )}
 
-        {/* CARAVANES */}
         {tab === 'caravanes' && (
           <div className="card">
-            <h3 style={{ color: 'var(--navy)', marginBottom: 12 }}>🚐 Planifier une Caravane GENZ Path</h3>
+            <h3 style={{ color: 'var(--navy)', marginBottom: 12 }}>Planifier une Caravane GENZ Path</h3>
             <form onSubmit={createCaravane} className="grid-2" style={{ gap: 10 }}>
               <input required placeholder="Titre de la caravane" value={newCaravane.title} onChange={e => setNewCaravane({ ...newCaravane, title: e.target.value })} />
               <input required placeholder="Ville" value={newCaravane.city} onChange={e => setNewCaravane({ ...newCaravane, city: e.target.value })} />
@@ -315,11 +305,10 @@ export default function AdminDashboard() {
           </div>
         )}
 
-        {/* COMMUNITY, STUDENTS & NOTIFICATIONS */}
         {tab === 'community' && (
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
             <div className="card">
-              <h3 style={{ color: 'var(--navy)', marginBottom: 12 }}>🔔 Envoyer une notification globale aux étudiants</h3>
+              <h3 style={{ color: 'var(--navy)', marginBottom: 12 }}>Envoyer une notification globale aux étudiants</h3>
               <form onSubmit={sendBroadcast} className="grid-3" style={{ gap: 10 }}>
                 <input required placeholder="Titre" value={broadcast.title} onChange={e => setBroadcast({ ...broadcast, title: e.target.value })} />
                 <input required placeholder="Message" value={broadcast.message} onChange={e => setBroadcast({ ...broadcast, message: e.target.value })} />
@@ -328,9 +317,9 @@ export default function AdminDashboard() {
             </div>
 
             <div className="card">
-              <h3 style={{ color: 'var(--navy)', marginBottom: 12 }}>💬 Modération des publications ({posts.length})</h3>
+              <h3 style={{ color: 'var(--navy)', marginBottom: 12 }}>Modération des publications ({posts.length})</h3>
               {posts.map(p => (
-                <div key={p.id} style={{ padding: '10px 0', borderBottom: '1px solid var(--gray-100)', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12 }}>
+                <div key={p.id} style={{ padding: '10px 0', borderBottom: '1px solid var(--gray-100)', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
                   <div>
                     <span className="badge badge-gold">{p.moderationStatus}</span> <strong>{p.title}</strong> — {p.authorName}
                   </div>
@@ -343,11 +332,11 @@ export default function AdminDashboard() {
             </div>
 
             <div className="card">
-              <h3 style={{ color: 'var(--navy)', marginBottom: 12 }}>🎓 Comptes utilisateurs ({students.length})</h3>
+              <h3 style={{ color: 'var(--navy)', marginBottom: 12 }}>Comptes utilisateurs ({students.length})</h3>
               {students.map(u => (
-                <div key={u.id} style={{ padding: '8px 0', borderBottom: '1px solid var(--gray-100)', display: 'flex', justifyContent: 'space-between', fontSize: 13 }}>
+                <div key={u.id} style={{ padding: '8px 0', borderBottom: '1px solid var(--gray-100)', display: 'flex', justifyContent: 'space-between', fontSize: 13, flexWrap: 'wrap', gap: 8 }}>
                   <span><strong>{u.nom || u.email}</strong> ({u.email}) — {u.role}</span>
-                  <span>{u.enabled ? '✅ Actif' : '🚫 Désactivé'}</span>
+                  <span>{u.enabled ? 'Actif' : 'Désactivé'}</span>
                 </div>
               ))}
             </div>

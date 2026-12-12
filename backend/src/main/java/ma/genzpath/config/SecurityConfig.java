@@ -14,6 +14,7 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
+import org.springframework.security.web.header.writers.XXssProtectionHeaderWriter;
 
 @Configuration
 @EnableWebSecurity
@@ -25,7 +26,7 @@ public class SecurityConfig {
 
     @Bean
     public PasswordEncoder passwordEncoder() {
-        return new BCryptPasswordEncoder();
+        return new BCryptPasswordEncoder(12);
     }
 
     @Bean
@@ -33,18 +34,20 @@ public class SecurityConfig {
         http
             .csrf(csrf -> csrf.disable())
             .cors(Customizer.withDefaults())
+            .headers(headers -> headers
+                .xssProtection(xss -> xss.headerValue(XXssProtectionHeaderWriter.HeaderValue.ENABLED_MODE_BLOCK))
+                .contentTypeOptions(Customizer.withDefaults())
+                .frameOptions(frame -> frame.deny())
+                .contentSecurityPolicy(csp -> csp.policyDirectives("default-src 'self'"))
+            )
             .sessionManagement(sm -> sm.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
             .authorizeHttpRequests(auth -> auth
-                // Auth & Existing Public Endpoints
                 .requestMatchers("/auth/**").permitAll()
                 .requestMatchers(HttpMethod.GET, "/filieres/**", "/etablissements/**", "/metiers/**", "/evenements/**").permitAll()
                 .requestMatchers(HttpMethod.POST, "/quiz/**").permitAll()
-                // Public Read Endpoints for New Modules
                 .requestMatchers(HttpMethod.GET, "/concours/**", "/opportunites/**", "/preparation/**", "/caravanes/**", "/communaute/**", "/files/**").permitAll()
                 .requestMatchers(HttpMethod.POST, "/caravanes/*/register").permitAll()
-                // Admin Endpoints
                 .requestMatchers("/admin/**").hasRole("ADMIN")
-                // Authenticated Student/User Endpoints
                 .requestMatchers("/student/**", "/plans/**", "/passport/**", "/notifications/**").authenticated()
                 .requestMatchers(HttpMethod.POST, "/communaute/**", "/preparation/*/progress").authenticated()
                 .anyRequest().permitAll()

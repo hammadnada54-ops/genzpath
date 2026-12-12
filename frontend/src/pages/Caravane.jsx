@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react'
 import axios from 'axios'
 import { useAuth } from '../context/AuthContext'
+import { FiMapPin, FiCalendar, FiPrinter } from 'react-icons/fi'
 
 export default function Caravane() {
   const { isAuthenticated, user } = useAuth()
@@ -22,71 +23,69 @@ export default function Caravane() {
   async function register(e) {
     e.preventDefault()
     const res = await axios.post(`/api/caravanes/${selectedId}/register`, form)
-    setMsg('✅ Inscription à la caravane confirmée !')
+    setMsg('Inscription à la caravane confirmée.')
     if (res.data?.registration) setMyRegs(prev => [res.data.registration, ...prev])
     setSelectedId(null)
   }
 
   return (
-    <div style={{ minHeight: '100vh', background: 'var(--cream)', paddingTop: 100 }}>
-      <div style={{ background: 'var(--g-hero)', padding: '48px 24px', textAlign: 'center', color: 'white' }} className="no-print">
-        <h1 style={{ color: 'white', marginBottom: 8 }}>🚐 GENZ Caravane Connect</h1>
-        <p style={{ opacity: 0.85, maxWidth: 650, margin: '0 auto' }}>
+    <div style={{ minHeight: '100vh', background: 'var(--cream)', paddingTop: 90 }}>
+      <div style={{ background: 'var(--g-hero)', padding: '40px 20px', textAlign: 'center', color: 'white' }} className="no-print">
+        <h1 style={{ color: 'white', marginBottom: 8 }}>GENZ Caravane Connect</h1>
+        <p style={{ opacity: 0.85, maxWidth: 650, margin: '0 auto', fontSize: 14 }}>
           Caravanes physiques d'orientation dans les zones rurales et villes du Maroc — inscription, ateliers et suivi personnalisé
         </p>
       </div>
 
-      <div className="container" style={{ padding: '36px 24px 80px' }}>
+      <div className="container" style={{ padding: '32px 16px 64px' }}>
         {msg && <div className="card" style={{ borderColor: 'var(--teal)', marginBottom: 20, padding: 14 }}>{msg}</div>}
 
         {loading ? <div className="spinner" /> : (
-          <div className="grid-2" style={{ marginBottom: 36 }}>
+          <div className="grid-2" style={{ marginBottom: 32 }}>
             {caravanes.map(c => (
               <div key={c.id} className="card" style={{ borderTop: '4px solid var(--gold)' }}>
                 <span className="badge badge-gold" style={{ marginBottom: 8 }}>{c.status}</span>
-                <h2 style={{ color: 'var(--navy)', fontSize: '1.3rem', marginBottom: 8 }}>{c.title}</h2>
+                <h2 style={{ color: 'var(--navy)', fontSize: '1.25rem', marginBottom: 8 }}>{c.title}</h2>
                 <p style={{ fontSize: 13, color: 'var(--muted)', marginBottom: 12 }}>{c.description}</p>
                 <div style={{ fontSize: 13, lineHeight: 1.8, marginBottom: 14 }}>
-                  <div>📍 <strong>{c.city}</strong> ({c.region}) — {c.locationDetails}</div>
-                  <div>📅 Du {c.startDate} au {c.endDate}</div>
-                  <div>🗓️ <strong>Programme :</strong> {c.program}</div>
-                  <div>🛠️ <strong>Ateliers :</strong> {c.workshops}</div>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}><FiMapPin /> <strong>{c.city}</strong> ({c.region}) — {c.locationDetails}</div>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}><FiCalendar /> Du {c.startDate} au {c.endDate}</div>
+                  <div><strong>Programme :</strong> {c.program}</div>
+                  <div><strong>Ateliers :</strong> {c.workshops}</div>
                 </div>
                 <button onClick={() => setSelectedId(c.id)} className="btn btn-sm btn-primary">
-                  S'inscrire à cette caravane →
+                  S'inscrire à cette caravane
                 </button>
               </div>
             ))}
           </div>
         )}
 
-        {/* My registrations & printable follow-up */}
         {myRegs.length > 0 && (
           <div className="card">
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
-              <h3 style={{ color: 'var(--navy)' }}>📄 Mes inscriptions & Suivi Post-Caravane</h3>
-              <button onClick={() => window.print()} className="btn btn-sm btn-blue no-print">🖨️ Imprimer ma fiche</button>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16, flexWrap: 'wrap', gap: 10 }}>
+              <h3 style={{ color: 'var(--navy)' }}>Mes inscriptions & Suivi Post-Caravane</h3>
+              <button onClick={() => window.print()} className="btn btn-sm btn-blue no-print"><FiPrinter /> Imprimer ma fiche</button>
             </div>
             {myRegs.map(r => (
               <div key={r.id} style={{ padding: 14, borderRadius: 12, background: 'var(--gray-50)', marginBottom: 10, fontSize: 13 }}>
-                <div><strong>{r.fullName}</strong> ({r.city} · {r.academicLevel}) — Présence : {r.attended ? '✅ Confirmée' : '⏳ Inscrit'}</div>
-                {r.appointmentSlot && <div>🕒 Créneau rendez-vous : {r.appointmentSlot}</div>}
-                {r.workshopsAttended && <div>🛠️ Ateliers suivis : {r.workshopsAttended}</div>}
-                {r.orientationRecommendations && <div>🎯 Recommandations : {r.orientationRecommendations}</div>}
-                {r.followUpTasks && <div>✅ Tâches de suivi : {r.followUpTasks}</div>}
+                <div><strong>{r.fullName}</strong> ({r.city} · {r.academicLevel}) — Statut : {r.attended ? 'Présence confirmée' : 'Inscrit'}</div>
+                {r.appointmentSlot && <div>Créneau rendez-vous : {r.appointmentSlot}</div>}
+                {r.workshopsAttended && <div>Ateliers suivis : {r.workshopsAttended}</div>}
+                {r.orientationRecommendations && <div>Recommandations : {r.orientationRecommendations}</div>}
+                {r.followUpTasks && <div>Tâches de suivi : {r.followUpTasks}</div>}
               </div>
             ))}
           </div>
         )}
 
-        {/* Registration Modal */}
         {selectedId && (
           <div style={{
             position: 'fixed', inset: 0, background: 'rgba(13,31,92,0.55)', zIndex: 2000,
-            display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 20,
+            display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 16,
           }}>
             <div className="card" style={{ maxWidth: 500, width: '100%' }}>
-              <h3 style={{ color: 'var(--navy)', marginBottom: 14 }}>📝 Inscription à la Caravane</h3>
+              <h3 style={{ color: 'var(--navy)', marginBottom: 14 }}>Inscription à la Caravane</h3>
               <form onSubmit={register} style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
                 <input required placeholder="Nom complet" value={form.fullName} onChange={e => setForm({ ...form, fullName: e.target.value })} />
                 <input required type="email" placeholder="Email" value={form.email} onChange={e => setForm({ ...form, email: e.target.value })} />
@@ -97,7 +96,7 @@ export default function Caravane() {
                 <input required placeholder="Ville / Commune" value={form.city} onChange={e => setForm({ ...form, city: e.target.value })} />
                 <textarea rows={3} placeholder="Ta question d'orientation pour les conseillers..." value={form.orientationQuestion} onChange={e => setForm({ ...form, orientationQuestion: e.target.value })} />
                 <div style={{ display: 'flex', gap: 10, justifyContent: 'flex-end', marginTop: 8 }}>
-                  <button type="button" onClick={() => setSelectedId(null)} className="btn btn-sm" style={{ background: 'var(--gray-100)' }}>Annuler</button>
+                  <button type="button" onClick={() => setSelectedId(null)} className="btn btn-sm" style={{ background: 'var(--gray-100)', color: 'var(--text)' }}>Annuler</button>
                   <button type="submit" className="btn btn-sm btn-primary">Confirmer l'inscription</button>
                 </div>
               </form>

@@ -17,9 +17,9 @@ export default function ConcoursDetail() {
   if (loading) return <div style={{ paddingTop: 140 }}><div className="spinner" /></div>
   if (!data?.competition) {
     return (
-      <div style={{ paddingTop: 140, textAlign: 'center', padding: '140px 24px' }}>
+      <div style={{ padding: '140px 20px', textAlign: 'center' }}>
         <h2>Concours introuvable</h2>
-        <Link to="/concours" className="btn btn-blue" style={{ marginTop: 16 }}>← Retour aux concours</Link>
+        <Link to="/concours" className="btn btn-blue" style={{ marginTop: 16 }}>Retour aux concours</Link>
       </div>
     )
   }
@@ -29,12 +29,12 @@ export default function ConcoursDetail() {
   const history = data.history || []
 
   return (
-    <div style={{ minHeight: '100vh', background: 'var(--cream)', paddingTop: 100 }}>
-      <div style={{ background: 'var(--g-hero)', padding: '44px 24px', color: 'white' }}>
+    <div style={{ minHeight: '100vh', background: 'var(--cream)', paddingTop: 90 }}>
+      <div style={{ background: 'var(--g-hero)', padding: '36px 20px', color: 'white' }}>
         <div className="container">
           <Link to="/concours" style={{ color: 'var(--gold-lt)', textDecoration: 'none', fontSize: 13 }}>← Retour à GENZ Concours</Link>
-          <h1 style={{ color: 'white', marginTop: 12, marginBottom: 8, fontSize: 'clamp(1.5rem, 3.5vw, 2.4rem)' }}>{c.title}</h1>
-          <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
+          <h1 style={{ color: 'white', marginTop: 10, marginBottom: 8 }}>{c.title}</h1>
+          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
             <span className="badge badge-gold">{c.verificationStatus}</span>
             <span className="badge badge-blue">{c.academicLevel}</span>
             <span className="badge badge-green">{c.city}</span>
@@ -42,10 +42,10 @@ export default function ConcoursDetail() {
         </div>
       </div>
 
-      <div className="container" style={{ padding: '36px 24px 80px' }}>
+      <div className="container" style={{ padding: '32px 16px 64px' }}>
         <div className="grid-2" style={{ alignItems: 'start' }}>
           <div className="card">
-            <h2 style={{ color: 'var(--navy)', marginBottom: 16 }}>📋 Informations du concours</h2>
+            <h2 style={{ color: 'var(--navy)', marginBottom: 14 }}>Informations du concours</h2>
             {[
               ['Établissement', c.institutionName],
               ['Type', c.institutionType],
@@ -62,17 +62,16 @@ export default function ConcoursDetail() {
               ['Pièces à fournir', c.requiredDocuments || 'À vérifier'],
               ['Frais d\'inscription', c.registrationFees],
             ].map(([k, v]) => (
-              <div key={k} style={{ display: 'flex', justifyContent: 'space-between', padding: '10px 0', borderBottom: '1px solid var(--gray-100)', gap: 16 }}>
+              <div key={k} style={{ display: 'flex', justifyContent: 'space-between', padding: '10px 0', borderBottom: '1px solid var(--gray-100)', gap: 12 }}>
                 <span style={{ fontSize: 13, color: 'var(--muted)' }}>{k}</span>
                 <strong style={{ fontSize: 13, color: 'var(--navy)', textAlign: 'right' }}>{v}</strong>
               </div>
             ))}
           </div>
 
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
-            {/* Source Verification Card */}
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
             <div className="card" style={{ borderTop: '4px solid var(--teal)' }}>
-              <h3 style={{ color: 'var(--navy)', marginBottom: 12 }}>🔍 Traçabilité & Vérification des sources</h3>
+              <h3 style={{ color: 'var(--navy)', marginBottom: 12 }}>Traçabilité & Vérification des sources</h3>
               <p style={{ fontSize: 13, marginBottom: 8 }}>
                 <strong>Source de découverte :</strong> {c.discoverySourceName || 'Non précisé'}
                 {c.discoverySourceUrl && (
@@ -87,15 +86,15 @@ export default function ConcoursDetail() {
                 <strong>Dernière vérification :</strong> {c.lastVerificationDate ? new Date(c.lastVerificationDate).toLocaleString('fr-FR') : 'Non encore vérifié'}
               </p>
 
-              <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', marginTop: 16 }}>
-                {c.registrationUrl && <a href={c.registrationUrl} target="_blank" rel="noreferrer" className="btn btn-sm btn-primary">Lien d'inscription officielle →</a>}
-                {c.documentUrl && <a href={c.documentUrl} target="_blank" rel="noreferrer" className="btn btn-sm btn-blue">📄 Document PDF</a>}
+              <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', marginTop: 14 }}>
+                {c.registrationUrl && <a href={c.registrationUrl} target="_blank" rel="noreferrer" className="btn btn-sm btn-primary">Lien d'inscription officielle</a>}
+                {c.documentUrl && <a href={c.documentUrl} target="_blank" rel="noreferrer" className="btn btn-sm btn-blue">Document PDF</a>}
               </div>
             </div>
 
             {links.length > 0 && (
               <div className="card">
-                <h3 style={{ color: 'var(--navy)', marginBottom: 10 }}>🔗 Sources associées ({links.length})</h3>
+                <h3 style={{ color: 'var(--navy)', marginBottom: 10 }}>Sources associées ({links.length})</h3>
                 {links.map(l => (
                   <div key={l.id} style={{ fontSize: 13, padding: '6px 0', borderBottom: '1px solid var(--gray-100)' }}>
                     <strong>{l.sourceName}</strong> — <a href={l.announcementUrl} target="_blank" rel="noreferrer">Lien</a>
@@ -106,7 +105,7 @@ export default function ConcoursDetail() {
 
             {history.length > 0 && (
               <div className="card">
-                <h3 style={{ color: 'var(--navy)', marginBottom: 10 }}>🕒 Historique de vérification</h3>
+                <h3 style={{ color: 'var(--navy)', marginBottom: 10 }}>Historique de vérification</h3>
                 {history.map(h => (
                   <div key={h.id} style={{ fontSize: 12, padding: '6px 0', borderBottom: '1px solid var(--gray-100)', color: 'var(--muted)' }}>
                     <strong>{h.action}</strong> — {h.details} ({h.actor})

@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react'
 import axios from 'axios'
 import { useAuth } from '../context/AuthContext'
+import { FiCheck, FiFileText } from 'react-icons/fi'
 
 export default function Preparation() {
   const { isAuthenticated } = useAuth()
@@ -74,16 +75,15 @@ export default function Preparation() {
   }
 
   return (
-    <div style={{ minHeight: '100vh', background: 'var(--cream)', paddingTop: 100 }}>
-      <div style={{ background: 'var(--g-hero)', padding: '48px 24px', textAlign: 'center', color: 'white' }}>
-        <h1 style={{ color: 'white', marginBottom: 8 }}>📚 GENZ Preparation Center</h1>
-        <p style={{ opacity: 0.85, maxWidth: 620, margin: '0 auto' }}>
+    <div style={{ minHeight: '100vh', background: 'var(--cream)', paddingTop: 90 }}>
+      <div style={{ background: 'var(--g-hero)', padding: '40px 20px', textAlign: 'center', color: 'white' }}>
+        <h1 style={{ color: 'white', marginBottom: 8 }}>GENZ Preparation Center</h1>
+        <p style={{ opacity: 0.85, maxWidth: 620, margin: '0 auto', fontSize: 14 }}>
           Ressources de révision, guides méthodologiques, documents PDF et QCM d'entraînement pour réussir tes concours
         </p>
       </div>
 
-      <div className="container" style={{ padding: '36px 24px 80px' }}>
-        {/* Filters */}
+      <div className="container" style={{ padding: '32px 16px 64px' }}>
         <div className="card" style={{ marginBottom: 24 }}>
           <div className="grid-3" style={{ gap: 12 }}>
             <input placeholder="Rechercher par titre ou matière..." value={q} onChange={e => setQ(e.target.value)} />
@@ -109,17 +109,17 @@ export default function Preparation() {
                     <h3 style={{ color: 'var(--navy)', marginBottom: 8 }}>{r.title}</h3>
                     <p style={{ fontSize: 13, color: 'var(--muted)', marginBottom: 12 }}>{r.description}</p>
                     <div style={{ fontSize: 12, color: 'var(--muted)', lineHeight: 1.7 }}>
-                      <div>🏛️ {r.institution || 'Général'} · 📖 {r.subject || '—'}</div>
-                      {r.competitionName && <div>🎯 Concours : {r.competitionName}</div>}
+                      <div>{r.institution || 'Général'} · {r.subject || '—'}</div>
+                      {r.competitionName && <div>Concours : {r.competitionName}</div>}
                     </div>
                   </div>
 
                   <div style={{ display: 'flex', gap: 8, marginTop: 16, flexWrap: 'wrap' }}>
                     {r.qcmData && (
-                      <button onClick={() => openQcm(r)} className="btn btn-sm btn-primary">📝 Lancer le QCM</button>
+                      <button onClick={() => openQcm(r)} className="btn btn-sm btn-primary">Lancer le QCM</button>
                     )}
                     {r.fileUrl && (
-                      <a href={r.fileUrl} target="_blank" rel="noreferrer" className="btn btn-sm btn-blue">📄 Ouvrir PDF</a>
+                      <a href={r.fileUrl} target="_blank" rel="noreferrer" className="btn btn-sm btn-blue"><FiFileText /> Ouvrir PDF</a>
                     )}
                     {isAuthenticated && (
                       <button
@@ -127,7 +127,7 @@ export default function Preparation() {
                         className="btn btn-sm"
                         style={{ background: 'var(--gray-100)', color: 'var(--navy)' }}
                       >
-                        {prog?.status === 'COMPLETED' ? '✓ Acquis' : 'Marquer révisé'}
+                        {prog?.status === 'COMPLETED' ? <><FiCheck /> Acquis</> : 'Marquer révisé'}
                       </button>
                     )}
                   </div>
@@ -137,16 +137,15 @@ export default function Preparation() {
           </div>
         )}
 
-        {/* Interactive QCM Modal */}
         {activeQcm && (
           <div style={{
             position: 'fixed', inset: 0, background: 'rgba(13,31,92,0.6)', zIndex: 2000,
-            display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 20,
+            display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 16,
           }}>
             <div className="card" style={{ maxWidth: 680, width: '100%', maxHeight: '88vh', overflow: 'auto' }}>
               <h2 style={{ color: 'var(--navy)', marginBottom: 16 }}>{activeQcm.resource.title}</h2>
               {activeQcm.questions.map((qu, qi) => (
-                <div key={qi} style={{ marginBottom: 18, padding: 14, borderRadius: 12, background: 'var(--gray-50)' }}>
+                <div key={qi} style={{ marginBottom: 16, padding: 14, borderRadius: 12, background: 'var(--gray-50)' }}>
                   <div style={{ fontWeight: 600, marginBottom: 10 }}>{qi + 1}. {qu.question}</div>
                   {qu.options.map((opt, oi) => (
                     <label key={oi} style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '6px 0', cursor: 'pointer', fontSize: 14 }}>
@@ -155,10 +154,10 @@ export default function Preparation() {
                         name={`q-${qi}`}
                         checked={qcmAnswers[qi] === oi}
                         onChange={() => setQcmAnswers(prev => ({ ...prev, [qi]: oi }))}
-                        style={{ width: 16, height: 16 }}
+                        style={{ width: 16, height: 16, flexShrink: 0 }}
                       />
                       <span>{opt}</span>
-                      {qcmResult && oi === qu.correctIndex && <span style={{ color: 'var(--teal)', fontWeight: 700 }}>✓</span>}
+                      {qcmResult && oi === qu.correctIndex && <FiCheck color="var(--teal)" />}
                     </label>
                   ))}
                 </div>
@@ -170,7 +169,7 @@ export default function Preparation() {
                 </div>
               )}
 
-              <div style={{ display: 'flex', gap: 10, justifyContent: 'flex-end' }}>
+              <div style={{ display: 'flex', gap: 10, justifyContent: 'flex-end', flexWrap: 'wrap' }}>
                 {!qcmResult && <button onClick={submitQcm} className="btn btn-sm btn-primary">Valider mes réponses</button>}
                 <button onClick={() => setActiveQcm(null)} className="btn btn-sm btn-blue">Fermer</button>
               </div>

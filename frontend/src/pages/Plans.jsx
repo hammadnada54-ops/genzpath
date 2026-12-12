@@ -4,9 +4,9 @@ import axios from 'axios'
 import { useAuth } from '../context/AuthContext'
 
 const PLAN_META = [
-  { type: 'PLAN_A', title: 'Plan A — Voie Préférée', badge: 'Priorité 1 🌟', color: '#2f4ed8' },
-  { type: 'PLAN_B', title: 'Plan B — Alternative Solide', badge: 'Priorité 2 🛡️', color: '#0ea5a0' },
-  { type: 'PLAN_C', title: 'Plan C — Voie de Secours', badge: 'Sécurité 🎯', color: '#c9960c' },
+  { type: 'PLAN_A', title: 'Plan A — Voie Préférée', badge: 'Priorité 1', color: '#2f4ed8' },
+  { type: 'PLAN_B', title: 'Plan B — Alternative Solide', badge: 'Priorité 2', color: '#0ea5a0' },
+  { type: 'PLAN_C', title: 'Plan C — Voie de Secours', badge: 'Sécurité', color: '#c9960c' },
 ]
 
 export default function Plans() {
@@ -35,31 +35,30 @@ export default function Plans() {
     const payload = plans[type] || { planType: type }
     const res = await axios.put(`/api/plans/${type}`, payload)
     setPlans(prev => ({ ...prev, [type]: res.data }))
-    setMsg(`✅ ${type.replace('_', ' ')} enregistré !`)
+    setMsg(`${type.replace('_', ' ')} enregistré.`)
     setTimeout(() => setMsg(''), 3000)
   }
 
   if (!isAuthenticated) {
     return (
-      <div style={{ minHeight: '100vh', background: 'var(--cream)', paddingTop: 140, textAlign: 'center', padding: '140px 24px' }}>
-        <div style={{ fontSize: 56, marginBottom: 12 }}>🗺️</div>
+      <div style={{ minHeight: '100vh', background: 'var(--cream)', padding: '130px 20px', textAlign: 'center' }}>
         <h2>Plan A / Plan B / Plan C</h2>
         <p style={{ color: 'var(--muted)', marginBottom: 20 }}>Connecte-toi pour construire et comparer tes 3 parcours d'orientation.</p>
-        <Link to="/login" className="btn btn-primary">Se connecter →</Link>
+        <Link to="/login" className="btn btn-primary">Se connecter</Link>
       </div>
     )
   }
 
   return (
-    <div style={{ minHeight: '100vh', background: 'var(--cream)', paddingTop: 100 }}>
-      <div style={{ background: 'var(--g-hero)', padding: '44px 24px', textAlign: 'center', color: 'white' }}>
-        <h1 style={{ color: 'white', marginBottom: 8 }}>🗺️ Plan A / Plan B / Plan C</h1>
-        <p style={{ opacity: 0.85, maxWidth: 620, margin: '0 auto' }}>
+    <div style={{ minHeight: '100vh', background: 'var(--cream)', paddingTop: 90 }}>
+      <div style={{ background: 'var(--g-hero)', padding: '40px 20px', textAlign: 'center', color: 'white' }}>
+        <h1 style={{ color: 'white', marginBottom: 8 }}>Plan A / Plan B / Plan C</h1>
+        <p style={{ opacity: 0.85, maxWidth: 620, margin: '0 auto', fontSize: 14 }}>
           Ne mise pas tout sur une seule admission : prépare trois parcours stratégiques et compare-les
         </p>
       </div>
 
-      <div className="container" style={{ padding: '36px 24px 80px' }}>
+      <div className="container" style={{ padding: '32px 16px 64px' }}>
         {msg && <div className="card" style={{ borderColor: 'var(--teal)', marginBottom: 20, padding: 14 }}>{msg}</div>}
 
         {loading ? <div className="spinner" /> : (
@@ -69,7 +68,7 @@ export default function Plans() {
               return (
                 <div key={meta.type} className="card" style={{ borderTop: `5px solid ${meta.color}` }}>
                   <span className="badge" style={{ background: `${meta.color}18`, color: meta.color, marginBottom: 8 }}>{meta.badge}</span>
-                  <h3 style={{ color: 'var(--navy)', marginBottom: 16 }}>{meta.title}</h3>
+                  <h3 style={{ color: 'var(--navy)', marginBottom: 14 }}>{meta.title}</h3>
 
                   <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
                     <input placeholder="Établissement cible" value={p.targetInstitution || ''} onChange={e => updateField(meta.type, 'targetInstitution', e.target.value)} />
@@ -89,7 +88,7 @@ export default function Plans() {
                       <option value="REFUSE">Refusé</option>
                     </select>
                     <textarea rows={2} placeholder="Notes personnelles" value={p.notes || ''} onChange={e => updateField(meta.type, 'notes', e.target.value)} />
-                    <button onClick={() => savePlan(meta.type)} className="btn btn-sm btn-primary" style={{ justifyContent: 'center', marginTop: 6 }}>
+                    <button onClick={() => savePlan(meta.type)} className="btn btn-sm btn-primary" style={{ marginTop: 6 }}>
                       Enregistrer {meta.type.replace('_', ' ')}
                     </button>
                   </div>
