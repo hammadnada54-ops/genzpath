@@ -32,6 +32,7 @@ public class PathyController {
         }
 
         String message = body != null ? body.getOrDefault("message", "") : "";
-        return ResponseEntity.ok(pathyService.chat(message));
+        String lang = body != null ? body.getOrDefault("lang", "fr") : "fr";
+        return ResponseEntity.ok(pathyService.chat(message, lang));
     }
 }

@@ -42,7 +42,7 @@ public class SecurityConfig {
             )
             .sessionManagement(sm -> sm.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
             .authorizeHttpRequests(auth -> auth
-                .requestMatchers("/auth/**").permitAll()
+                .requestMatchers("/auth/**", "/pathy/**").permitAll()
                 .requestMatchers(HttpMethod.GET, "/filieres/**", "/etablissements/**", "/metiers/**", "/evenements/**").permitAll()
                 .requestMatchers(HttpMethod.POST, "/quiz/**").permitAll()
                 .requestMatchers(HttpMethod.GET, "/concours/**", "/opportunites/**", "/preparation/**", "/caravanes/**", "/communaute/**", "/files/**").permitAll()

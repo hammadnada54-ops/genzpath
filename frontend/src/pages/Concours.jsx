@@ -1,6 +1,7 @@
 import { useState, useEffect, useMemo } from 'react'
 import { Link } from 'react-router-dom'
 import axios from 'axios'
+import { useTranslation } from 'react-i18next'
 import { useAuth } from '../context/AuthContext'
 import { FiMapPin, FiCalendar, FiBookmark, FiArrowRight, FiChevronLeft, FiChevronRight } from 'react-icons/fi'
 
@@ -17,6 +18,7 @@ const MONTHS_FR = [
 ]
 
 export default function Concours() {
+  const { t } = useTranslation()
   const { isAuthenticated } = useAuth()
   const [items, setItems] = useState([])
   const [loading, setLoading] = useState(true)
@@ -120,9 +122,9 @@ export default function Concours() {
         <div style={{ fontSize: 11, letterSpacing: '0.15em', color: 'var(--gold-lt)', fontWeight: 600, marginBottom: 6 }}>
           DISCOVER. PREPARE. APPLY.
         </div>
-        <h1 style={{ color: 'white', marginBottom: 8 }}>GENZ Concours</h1>
+        <h1 style={{ color: 'white', marginBottom: 8 }}>{t('concours.title')}</h1>
         <p style={{ opacity: 0.85, maxWidth: 600, margin: '0 auto', fontSize: 14 }}>
-          Découvre les concours ouverts, prépare ton dossier et suis tes échéances.
+          {t('concours.subtitle')}
         </p>
       </div>
 

@@ -1,25 +1,27 @@
 import { useState, useEffect } from 'react'
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom'
-import { FiMenu, FiX, FiLogOut, FiUser, FiShield } from 'react-icons/fi'
+import { FiMenu, FiX, FiLogOut, FiUser, FiShield, FiGlobe } from 'react-icons/fi'
+import { useTranslation } from 'react-i18next'
 import { useAuth } from '../context/AuthContext'
 
-const links = [
-  { to: '/',               label: 'Accueil' },
-  { to: '/test',           label: 'Test' },
-  { to: '/concours',       label: 'Concours' },
-  { to: '/opportunites',   label: 'Opportunités' },
-  { to: '/preparation',    label: 'Préparation' },
-  { to: '/etablissements', label: 'Établissements' },
-  { to: '/caravane',       label: 'Caravane' },
-  { to: '/communaute',     label: 'Communauté' },
-]
-
 export default function Navbar() {
+  const { t, i18n } = useTranslation()
   const [scrolled, setScrolled] = useState(false)
   const [open, setOpen] = useState(false)
   const location = useLocation()
   const navigate = useNavigate()
   const { isAuthenticated, isAdmin, user, logout } = useAuth()
+
+  const links = [
+    { to: '/',               label: t('nav.home') },
+    { to: '/test',           label: t('nav.test') },
+    { to: '/concours',       label: t('nav.concours') },
+    { to: '/opportunites',   label: t('nav.opportunites') },
+    { to: '/preparation',    label: t('nav.preparation') },
+    { to: '/etablissements', label: t('nav.etablissements') },
+    { to: '/caravane',       label: t('nav.caravane') },
+    { to: '/communaute',     label: t('nav.communaute') },
+  ]
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 50)
@@ -80,7 +82,7 @@ export default function Navbar() {
               to={l.to}
               end={l.to === '/'}
               style={({ isActive }) => ({
-                padding: '7px 11px',
+                padding: '7px 10px',
                 borderRadius: 50,
                 textDecoration: 'none',
                 fontSize: 13,
@@ -95,10 +97,31 @@ export default function Navbar() {
             >{l.label}</NavLink>
           ))}
 
+          {/* Language Switcher */}
+          <div style={{ display: 'flex', alignItems: 'center', gap: 4, marginInlineStart: 6 }}>
+            <FiGlobe size={14} color={scrolled || !isHome ? 'var(--muted)' : 'white'} />
+            <select
+              aria-label="Language"
+              value={i18n.language}
+              onChange={e => i18n.changeLanguage(e.target.value)}
+              style={{
+                width: 'auto', padding: '5px 8px', fontSize: 12, fontWeight: 600,
+                borderRadius: 8, cursor: 'pointer',
+                background: scrolled || !isHome ? 'var(--gray-50)' : 'rgba(255,255,255,0.15)',
+                color: scrolled || !isHome ? 'var(--navy)' : 'white',
+                border: '1px solid rgba(140,150,180,0.35)',
+              }}
+            >
+              <option value="fr" style={{ color: 'var(--navy)' }}>FR</option>
+              <option value="ar" style={{ color: 'var(--navy)' }}>AR</option>
+              <option value="en" style={{ color: 'var(--navy)' }}>EN</option>
+            </select>
+          </div>
+
           {isAuthenticated ? (
-            <div style={{ display: 'flex', gap: 6, alignItems: 'center', marginLeft: 8 }}>
+            <div style={{ display: 'flex', gap: 6, alignItems: 'center', marginInlineStart: 8 }}>
               <Link to={isAdmin ? '/admin' : '/dashboard'} className="btn btn-primary btn-sm" style={{ padding: '7px 14px' }}>
-                {isAdmin ? <><FiShield /> Admin</> : <><FiUser /> {user?.nom?.split(' ')[0] || 'Espace'}</>}
+                {isAdmin ? <><FiShield /> {t('nav.admin')}</> : <><FiUser /> {user?.nom?.split(' ')[0] || t('nav.space')}</>}
               </Link>
               <button
                 onClick={() => { logout(); navigate('/') }}
@@ -108,30 +131,45 @@ export default function Navbar() {
                   display: 'flex', alignItems: 'center',
                   color: scrolled || !isHome ? 'var(--muted)' : 'white',
                 }}
-                title="Déconnexion"
+                title={t('nav.logout')}
               ><FiLogOut size={14} /></button>
             </div>
           ) : (
-            <Link to="/login" className="btn btn-primary btn-sm" style={{ marginLeft: 8, padding: '8px 16px' }}>
-              Connexion
+            <Link to="/login" className="btn btn-primary btn-sm" style={{ marginInlineStart: 8, padding: '8px 16px' }}>
+              {t('nav.login')}
             </Link>
           )}
         </div>
 
-        {/* Mobile hamburger */}
-        <button
-          onClick={() => setOpen(o => !o)}
-          aria-label="Menu"
-          style={{
-            display: 'none', background: 'none', border: 'none',
-            cursor: 'pointer', padding: 8,
-            color: scrolled || !isHome ? 'var(--navy)' : 'white',
-            fontSize: 22,
-          }}
-          className="mobile-menu-btn"
-        >
-          {open ? <FiX /> : <FiMenu />}
-        </button>
+        {/* Mobile controls */}
+        <div style={{ display: 'none', alignItems: 'center', gap: 8 }} className="mobile-menu-btn">
+          <select
+            aria-label="Language"
+            value={i18n.language}
+            onChange={e => i18n.changeLanguage(e.target.value)}
+            style={{
+              width: 'auto', padding: '4px 6px', fontSize: 12, fontWeight: 600,
+              borderRadius: 8,
+              background: scrolled || !isHome ? 'var(--gray-50)' : 'rgba(255,255,255,0.18)',
+              color: scrolled || !isHome ? 'var(--navy)' : 'white',
+              border: '1px solid rgba(140,150,180,0.35)',
+            }}
+          >
+            <option value="fr" style={{ color: 'var(--navy)' }}>FR</option>
+            <option value="ar" style={{ color: 'var(--navy)' }}>AR</option>
+            <option value="en" style={{ color: 'var(--navy)' }}>EN</option>
+          </select>
+          <button
+            onClick={() => setOpen(o => !o)}
+            aria-label="Menu"
+            style={{
+              background: 'none', border: 'none', cursor: 'pointer', padding: 6,
+              color: scrolled || !isHome ? 'var(--navy)' : 'white', fontSize: 22, display: 'flex',
+            }}
+          >
+            {open ? <FiX /> : <FiMenu />}
+          </button>
+        </div>
       </div>
 
       {/* Mobile dropdown */}
@@ -152,35 +190,34 @@ export default function Navbar() {
                 display: 'block', padding: '11px 0',
                 color: isActive ? 'var(--blue)' : 'var(--text)',
                 textDecoration: 'none', fontWeight: isActive ? 600 : 400,
-                borderBottom: '1px solid var(--gray-100)',
-                fontSize: 14,
+                borderBottom: '1px solid var(--gray-100)', fontSize: 14,
               })}
             >{l.label}</NavLink>
           ))}
-          <Link to="/metiers" style={{ display: 'block', padding: '11px 0', color: 'var(--text)', textDecoration: 'none', borderBottom: '1px solid var(--gray-100)', fontSize: 14 }}>Métiers</Link>
-          <Link to="/comparer" style={{ display: 'block', padding: '11px 0', color: 'var(--text)', textDecoration: 'none', borderBottom: '1px solid var(--gray-100)', fontSize: 14 }}>Comparer</Link>
-          <Link to="/evenements" style={{ display: 'block', padding: '11px 0', color: 'var(--text)', textDecoration: 'none', borderBottom: '1px solid var(--gray-100)', fontSize: 14 }}>Événements</Link>
+          <Link to="/metiers" style={{ display: 'block', padding: '11px 0', color: 'var(--text)', textDecoration: 'none', borderBottom: '1px solid var(--gray-100)', fontSize: 14 }}>{t('nav.metiers')}</Link>
+          <Link to="/comparer" style={{ display: 'block', padding: '11px 0', color: 'var(--text)', textDecoration: 'none', borderBottom: '1px solid var(--gray-100)', fontSize: 14 }}>{t('nav.comparer')}</Link>
+          <Link to="/evenements" style={{ display: 'block', padding: '11px 0', color: 'var(--text)', textDecoration: 'none', borderBottom: '1px solid var(--gray-100)', fontSize: 14 }}>{t('nav.evenements')}</Link>
           {isAuthenticated ? (
             <>
               <Link to={isAdmin ? '/admin' : '/dashboard'} className="btn btn-primary" style={{ marginTop: 14, width: '100%' }}>
-                {isAdmin ? 'Tableau Admin' : 'Mon Espace Étudiant'}
+                {isAdmin ? t('nav.admin') : t('nav.space')}
               </Link>
               <button onClick={() => { logout(); navigate('/') }} className="btn" style={{ marginTop: 8, width: '100%', background: 'var(--gray-100)', color: 'var(--navy)' }}>
-                Déconnexion
+                {t('nav.logout')}
               </button>
             </>
           ) : (
             <Link to="/login" className="btn btn-primary" style={{ marginTop: 14, width: '100%' }}>
-              Connexion / Inscription
+              {t('nav.login')}
             </Link>
           )}
         </div>
       )}
 
       <style>{`
-        @media(max-width: 1100px) {
+        @media(max-width: 1120px) {
           .desktop-nav { display: none !important; }
-          .mobile-menu-btn { display: flex !important; align-items: center; }
+          .mobile-menu-btn { display: flex !important; }
         }
       `}</style>
     </nav>

@@ -1,0 +1,93 @@
+{
+  "nav": {
+    "home": "Accueil",
+    "test": "Test",
+    "concours": "Concours",
+    "opportunites": "Opportunités",
+    "preparation": "Préparation",
+    "etablissements": "Établissements",
+    "caravane": "Caravane",
+    "communaute": "Communauté",
+    "login": "Connexion",
+    "logout": "Déconnexion",
+    "admin": "Admin",
+    "space": "Espace",
+    "metiers": "Métiers",
+    "comparer": "Comparer",
+    "evenements": "Événements"
+  },
+  "home": {
+    "badge": "Plateforme d'orientation — Maroc du Nord",
+    "title1": "Après le bac...",
+    "title2": "Quelle direction ",
+    "title3": "choisir ?",
+    "subtitle": "GENZPath t'accompagne pour découvrir le parcours qui te correspond, explorer les formations, suivre les concours et bâtir ton avenir professionnel.",
+    "ctaTest": "Commencer mon test",
+    "ctaConcours": "Explorer les concours",
+    "stats": {
+      "etabs": "Établissements",
+      "filieres": "Filières",
+      "metiers": "Métiers",
+      "villes": "Villes du Nord"
+    },
+    "servicesLabel": "SERVICES PRINCIPAUX",
+    "servicesTitle": "Tout pour réussir ton orientation",
+    "servicesSub": "De la découverte à la décision, GENZPath t'offre les outils pour prendre le bon chemin.",
+    "popularLabel": "LES PLUS POPULAIRES",
+    "popularTitle": "Filières les plus choisies",
+    "viewAll": "Voir toutes les formations",
+    "northLabel": "MAROC DU NORD",
+    "northTitle": "Ton avenir commence ici, au Nord",
+    "northSub": "De Tanger à Al Hoceima, en passant par Tétouan et Chefchaouen — le Maroc du Nord offre un écosystème universitaire et professionnel en pleine croissance.",
+    "ctaBottomTitle": "Prêt à trouver ta voie ?",
+    "ctaBottomSub": "En quelques minutes, découvre les filières, les formations et les métiers qui correspondent à ton profil.",
+    "ctaBottomBtn": "Commencer le test maintenant",
+    "ctaBottomNote": "Gratuit · Sans inscription · Résultats immédiats"
+  },
+  "concours": {
+    "title": "GENZ Concours",
+    "subtitle": "Découvre les concours ouverts, prépare ton dossier et suis tes échéances.",
+    "search": "Rechercher un concours, école...",
+    "allLevels": "Tous niveaux",
+    "allCities": "Toutes villes",
+    "allStatuses": "Tous statuts",
+    "onlyVerified": "Afficher uniquement les concours officiellement vérifiés",
+    "listView": "Vue Liste",
+    "calendarView": "Vue Calendrier",
+    "empty": "Aucun concours trouvé pour ces critères.",
+    "details": "Voir la fiche",
+    "fav": "Favoris",
+    "track": "Suivre ma candidature"
+  },
+  "opportunites": {
+    "title": "GENZ Opportunities",
+    "subtitle": "Bourses, stages PFE, bootcamps, hackathons, échanges académiques et formations gratuites",
+    "search": "Rechercher (stage, entreprise, domaine...)",
+    "allCategories": "Toutes les catégories",
+    "empty": "Aucune opportunité trouvée.",
+    "details": "Détails",
+    "apply": "Postuler",
+    "close": "Fermer"
+  },
+  "pathy": {
+    "button": "Pathy AI",
+    "subtitle": "Assistant officiel GENZPath",
+    "welcome": "Bonjour ! Je suis Pathy, ton assistant GENZPath. Pose-moi tes questions en Français, Darija, Arabe ou English !",
+    "placeholder": "Pose ta question (FR / AR / EN)...",
+    "chips": [
+      "Quels concours sont ouverts ?",
+      "Trouver un stage",
+      "Comment fonctionne GENZPath ?",
+      "Aide orientation"
+    ]
+  },
+  "login": {
+    "titleLogin": "Connexion à GENZ Path",
+    "titleRegister": "Créer un compte étudiant",
+    "subtitle": "Accède à ton tableau de bord, ton Passeport d'Orientation, tes candidatures et tes plans A/B/C",
+    "tabLogin": "Connexion",
+    "tabRegister": "Inscription",
+    "submitLogin": "Se connecter",
+    "submitRegister": "Créer mon compte"
+  }
+}

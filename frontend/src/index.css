@@ -65,6 +65,14 @@ img, svg {
 ::-webkit-scrollbar-track { background: var(--gray-100); }
 ::-webkit-scrollbar-thumb { background: var(--blue); border-radius: 3px; }
 
+.no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
 /* ── Zellige Pattern Background ── */
 .zellige-bg {
   position: relative;

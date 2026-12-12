@@ -1,0 +1,93 @@
+{
+  "nav": {
+    "home": "Home",
+    "test": "Orientation Test",
+    "concours": "Competitions",
+    "opportunites": "Opportunities",
+    "preparation": "Prep Center",
+    "etablissements": "Institutions",
+    "caravane": "Caravane",
+    "communaute": "Community",
+    "login": "Sign In",
+    "logout": "Sign Out",
+    "admin": "Admin",
+    "space": "Dashboard",
+    "metiers": "Careers",
+    "comparer": "Compare",
+    "evenements": "Events"
+  },
+  "home": {
+    "badge": "Orientation Platform — North Morocco",
+    "title1": "After High School...",
+    "title2": "Which direction ",
+    "title3": "will you choose?",
+    "subtitle": "GENZPath guides you to discover the path that fits you, explore programs, track competitions, and build your career.",
+    "ctaTest": "Start Orientation Test",
+    "ctaConcours": "Explore Competitions",
+    "stats": {
+      "etabs": "Institutions",
+      "filieres": "Tracks",
+      "metiers": "Careers",
+      "villes": "Northern Cities"
+    },
+    "servicesLabel": "CORE SERVICES",
+    "servicesTitle": "Everything for your orientation",
+    "servicesSub": "From discovery to decision, GENZPath gives you the tools to choose the right path.",
+    "popularLabel": "MOST POPULAR",
+    "popularTitle": "Top Chosen Tracks",
+    "viewAll": "View all programs",
+    "northLabel": "NORTH MOROCCO",
+    "northTitle": "Your future starts here, in the North",
+    "northSub": "From Tangier to Al Hoceima, through Tetouan and Chefchaouen — North Morocco offers a growing academic and professional ecosystem.",
+    "ctaBottomTitle": "Ready to find your path?",
+    "ctaBottomSub": "In just a few minutes, discover the tracks, programs, and careers that match your profile.",
+    "ctaBottomBtn": "Start the test now",
+    "ctaBottomNote": "Free · No sign-up required · Instant results"
+  },
+  "concours": {
+    "title": "GENZ Concours",
+    "subtitle": "Discover open competitions, prepare your application, and track your deadlines.",
+    "search": "Search a competition, school...",
+    "allLevels": "All levels",
+    "allCities": "All cities",
+    "allStatuses": "All statuses",
+    "onlyVerified": "Show only officially verified competitions",
+    "listView": "List View",
+    "calendarView": "Calendar View",
+    "empty": "No competitions found for these criteria.",
+    "details": "View details",
+    "fav": "Favorites",
+    "track": "Track application"
+  },
+  "opportunites": {
+    "title": "GENZ Opportunities",
+    "subtitle": "Scholarships, PFE internships, bootcamps, hackathons, academic exchanges, and free training",
+    "search": "Search (internship, company, domain...)",
+    "allCategories": "All categories",
+    "empty": "No opportunities found.",
+    "details": "Details",
+    "apply": "Apply",
+    "close": "Close"
+  },
+  "pathy": {
+    "button": "Pathy AI",
+    "subtitle": "Official GENZPath Assistant",
+    "welcome": "Hello! I'm Pathy, your GENZPath assistant. Ask me anything in English, French, Arabic, or Darija!",
+    "placeholder": "Ask your question (EN / FR / AR)...",
+    "chips": [
+      "Which competitions are open?",
+      "Find an internship",
+      "How does GENZPath work?",
+      "Orientation help"
+    ]
+  },
+  "login": {
+    "titleLogin": "Sign In to GENZ Path",
+    "titleRegister": "Create Student Account",
+    "subtitle": "Access your dashboard, Orientation Passport, applications, and Plan A/B/C",
+    "tabLogin": "Sign In",
+    "tabRegister": "Register",
+    "submitLogin": "Sign In",
+    "submitRegister": "Create Account"
+  }
+}

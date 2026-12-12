@@ -74,6 +74,10 @@ public class PathyService {
     public record PathyReply(String reply, List<PathyLink> links) {}
 
     public PathyReply chat(String rawMessage) {
+        return chat(rawMessage, "fr");
+    }
+
+    public PathyReply chat(String rawMessage, String lang) {
         String clean = sanitizeInput(rawMessage);
         if (clean.isBlank()) {
             return new PathyReply(

@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react'
 import { Link } from 'react-router-dom'
 import axios from 'axios'
+import { useTranslation } from 'react-i18next'
 import { FiCompass, FiBookOpen, FiSliders, FiBriefcase, FiArrowRight, FiMapPin } from 'react-icons/fi'
 
 const API = '/api'
@@ -75,6 +76,7 @@ function FiliereCard({ f }) {
 }
 
 export default function Home() {
+  const { t } = useTranslation()
   const [filieres, setFilieres] = useState([])
   const [loading, setLoading] = useState(true)
 
@@ -123,12 +125,12 @@ export default function Home() {
               color: 'rgba(255,255,255,0.92)',
               fontSize: 12, fontWeight: 600, letterSpacing: '0.04em',
             }}>
-              Plateforme d'orientation — Maroc du Nord
+              {t('home.badge')}
             </div>
 
             <h1 style={{ color: 'white', fontWeight: 800, marginBottom: 20 }}>
-              Après le bac...<br />
-              <span className="text-gradient">Quelle direction </span>choisir ?
+              {t('home.title1')}<br />
+              <span className="text-gradient">{t('home.title2')}</span>{t('home.title3')}
             </h1>
 
             <p style={{
@@ -136,16 +138,15 @@ export default function Home() {
               color: 'rgba(255,255,255,0.86)',
               marginBottom: 32, maxWidth: 540,
             }}>
-              GENZPath t'accompagne pour découvrir le parcours qui te correspond,
-              explorer les formations, suivre les concours et bâtir ton avenir professionnel.
+              {t('home.subtitle')}
             </p>
 
             <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap' }}>
               <Link to="/test" className="btn btn-primary">
-                Commencer mon test <FiArrowRight />
+                {t('home.ctaTest')} <FiArrowRight />
               </Link>
               <Link to="/concours" className="btn btn-outline">
-                Explorer les concours
+                {t('home.ctaConcours')}
               </Link>
             </div>
 
