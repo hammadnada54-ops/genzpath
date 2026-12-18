@@ -148,6 +148,7 @@ public class PathyService {
             HttpRequest request = HttpRequest.newBuilder()
                     .uri(URI.create(GEMINI_ENDPOINT + geminiApiKey.trim()))
                     .header("Content-Type", "application/json")
+                    .header("x-goog-api-key", geminiApiKey.trim())
                     .timeout(Duration.ofSeconds(15))
                     .POST(HttpRequest.BodyPublishers.ofString(json))
                     .build();
