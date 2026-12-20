@@ -29,8 +29,11 @@ import java.util.regex.Pattern;
 public class PathyService {
 
     private static final int MAX_INPUT_LENGTH = 500;
-    private static final String GEMINI_ENDPOINT =
-            "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=";
+    private static final String OPENROUTER_ENDPOINT = "https://openrouter.ai/api/v1/chat/completions";
+    private static final List<String> OPENROUTER_MODELS = List.of(
+            "meta-llama/llama-3.3-70b-instruct:free",
+            "google/gemma-3-27b-it:free"
+    );
 
     private static final String SYSTEM_PROMPT =
             "You are Pathy, the official AI orientation assistant of GENZPath (Discover. Choose. Grow.), " +
@@ -63,8 +66,8 @@ public class PathyService {
     private final FiliereRepository filiereRepo;
     private final ObjectMapper objectMapper;
 
-    @Value("${genzpath.gemini.api-key:}")
-    private String geminiApiKey;
+    @Value("${genzpath.openrouter.api-key:${OPENROUTER_API_KEY:}}")
+    private String openRouterApiKey;
 
     private final HttpClient httpClient = HttpClient.newBuilder()
             .connectTimeout(Duration.ofSeconds(8))
@@ -113,10 +116,10 @@ public class PathyService {
 
         List<PathyLink> suggestedLinks = detectRelevantLinks(clean.toLowerCase(Locale.ROOT));
 
-        // Call Gemini 2.5 Flash if GEMINI_API_KEY is configured
-        if (geminiApiKey != null && !geminiApiKey.isBlank()) {
+        // Call OpenRouter (Llama 3.3 70B free -> Gemma 3 27B free) if configured
+        if (openRouterApiKey != null && !openRouterApiKey.isBlank()) {
             String dbContext = buildReadOnlyDbContext();
-            String aiReply = callGemini25Flash(clean, dbContext);
+            String aiReply = callOpenRouter(clean, lang, dbContext);
             if (aiReply != null && !aiReply.isBlank()) {
                 return new PathyReply(sanitizeOutput(aiReply), suggestedLinks);
             }
@@ -126,46 +129,48 @@ public class PathyService {
         return deterministicFallback(clean, suggestedLinks);
     }
 
-    private String callGemini25Flash(String userMessage, String dbContext) {
-        try {
-            Map<String, Object> payload = Map.of(
-                    "systemInstruction", Map.of(
-                            "parts", List.of(Map.of("text", SYSTEM_PROMPT))
-                    ),
-                    "contents", List.of(Map.of(
-                            "role", "user",
-                            "parts", List.of(Map.of("text",
-                                    "GENZPath Public Database Context:\n" + dbContext +
-                                    "\n\nStudent Question:\n" + userMessage))
-                    )),
-                    "generationConfig", Map.of(
-                            "temperature", 0.4,
-                            "maxOutputTokens", 450
-                    )
-            );
+    private String callOpenRouter(String userMessage, String lang, String dbContext) {
+        for (String model : OPENROUTER_MODELS) {
+            try {
+                Map<String, Object> payload = Map.of(
+                        "model", model,
+                        "messages", List.of(
+                                Map.of("role", "system", "content", SYSTEM_PROMPT + "\nPreferred UI language: " + lang),
+                                Map.of("role", "user", "content",
+                                        "GENZPath Public Database Context:\n" + dbContext +
+                                        "\n\nStudent Question:\n" + userMessage)
+                        ),
+                        "temperature", 0.4,
+                        "max_tokens", 450
+                );
 
-            String json = objectMapper.writeValueAsString(payload);
-            HttpRequest request = HttpRequest.newBuilder()
-                    .uri(URI.create(GEMINI_ENDPOINT + geminiApiKey.trim()))
-                    .header("Content-Type", "application/json")
-                    .header("x-goog-api-key", geminiApiKey.trim())
-                    .timeout(Duration.ofSeconds(15))
-                    .POST(HttpRequest.BodyPublishers.ofString(json))
-                    .build();
+                String json = objectMapper.writeValueAsString(payload);
+                HttpRequest request = HttpRequest.newBuilder()
+                        .uri(URI.create(OPENROUTER_ENDPOINT))
+                        .header("Content-Type", "application/json")
+                        .header("Authorization", "Bearer " + openRouterApiKey.trim())
+                        .header("HTTP-Referer", "https://genzpath.ma")
+                        .header("X-Title", "GENZPath Pathy AI")
+                        .timeout(Duration.ofSeconds(18))
+                        .POST(HttpRequest.BodyPublishers.ofString(json))
+                        .build();
 
-            HttpResponse<String> response = httpClient.send(request, HttpResponse.BodyHandlers.ofString());
-            if (response.statusCode() != 200) {
-                log.warn("Gemini API returned status {}", response.statusCode());
-                return null;
+                HttpResponse<String> response = httpClient.send(request, HttpResponse.BodyHandlers.ofString());
+                if (response.statusCode() != 200) {
+                    log.warn("OpenRouter model {} returned status {}", model, response.statusCode());
+                    continue;
+                }
+
+                JsonNode root = objectMapper.readTree(response.body());
+                JsonNode textNode = root.path("choices").path(0).path("message").path("content");
+                if (!textNode.isMissingNode() && !textNode.asText().isBlank()) {
+                    return textNode.asText();
+                }
+            } catch (Exception e) {
+                log.warn("OpenRouter call failed for {}: {}", model, e.getMessage());
             }
-
-            JsonNode root = objectMapper.readTree(response.body());
-            JsonNode textNode = root.path("candidates").path(0).path("content").path("parts").path(0).path("text");
-            return textNode.isMissingNode() ? null : textNode.asText();
-        } catch (Exception e) {
-            log.warn("Gemini 2.5 Flash call failed, using fallback: {}", e.getMessage());
-            return null;
         }
+        return null;
     }
 
     private String buildReadOnlyDbContext() {

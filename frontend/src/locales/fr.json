@@ -89,5 +89,14 @@
     "tabRegister": "Inscription",
     "submitLogin": "Se connecter",
     "submitRegister": "Créer mon compte"
+  },
+  "caravaneGallery": {
+    "title": "Première Édition — Caravane d'Orientation au Maroc du Nord",
+    "subtitle": "Retour en images sur nos rencontres terrain et sessions d'accompagnement avec les lycéens.",
+    "captions": [
+      "L'équipe GENZPath lors de la première édition de la caravane d'orientation",
+      "Session d'orientation et présentation des filières post-bac aux étudiants",
+      "Rencontre en ligne et échanges interactifs avec plus de 40 participants"
+    ]
   }
 }

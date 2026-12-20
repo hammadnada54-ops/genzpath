@@ -1,13 +1,22 @@
 import { useState, useEffect } from 'react'
 import axios from 'axios'
+import { useTranslation } from 'react-i18next'
 import { useAuth } from '../context/AuthContext'
-import { FiMapPin, FiCalendar, FiPrinter } from 'react-icons/fi'
+import { FiMapPin, FiCalendar, FiPrinter, FiX } from 'react-icons/fi'
+
+const GALLERY_IMAGES = [
+  '/images/caravane/event-1.jpg',
+  '/images/caravane/event-2.jpg',
+  '/images/caravane/event-3.jpg',
+]
 
 export default function Caravane() {
+  const { t } = useTranslation()
   const { isAuthenticated, user } = useAuth()
   const [caravanes, setCaravanes] = useState([])
   const [myRegs, setMyRegs] = useState([])
   const [selectedId, setSelectedId] = useState(null)
+  const [previewPhoto, setPreviewPhoto] = useState(null)
   const [form, setForm] = useState({ fullName: '', email: '', phone: '', academicLevel: 'Bac', city: '', orientationQuestion: '' })
   const [msg, setMsg] = useState('')
   const [loading, setLoading] = useState(true)
@@ -61,6 +70,37 @@ export default function Caravane() {
           </div>
         )}
 
+        {/* First Edition Photo Gallery */}
+        <div className="card no-print" style={{ marginBottom: 32 }}>
+          <h2 style={{ color: 'var(--navy)', marginBottom: 6 }}>{t('caravaneGallery.title')}</h2>
+          <p style={{ color: 'var(--muted)', fontSize: 14, marginBottom: 20 }}>{t('caravaneGallery.subtitle')}</p>
+          <div className="grid-3" style={{ gap: 16 }}>
+            {GALLERY_IMAGES.map((src, idx) => {
+              const caption = (t('caravaneGallery.captions', { returnObjects: true }) || [])[idx] || ''
+              return (
+                <div
+                  key={src}
+                  onClick={() => setPreviewPhoto({ src, caption })}
+                  style={{
+                    cursor: 'pointer', borderRadius: 14, overflow: 'hidden',
+                    border: '1px solid var(--gray-200)', background: 'var(--gray-50)',
+                    transition: 'transform 0.2s',
+                  }}
+                >
+                  <img
+                    src={src}
+                    alt={caption}
+                    style={{ width: '100%', height: 220, objectFit: 'cover', display: 'block' }}
+                  />
+                  <div style={{ padding: '12px 14px', fontSize: 13, color: 'var(--navy)', fontWeight: 500 }}>
+                    {caption}
+                  </div>
+                </div>
+              )
+            })}
+          </div>
+        </div>
+
         {myRegs.length > 0 && (
           <div className="card">
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16, flexWrap: 'wrap', gap: 10 }}>
@@ -100,6 +140,32 @@ export default function Caravane() {
                   <button type="submit" className="btn btn-sm btn-primary">Confirmer l'inscription</button>
                 </div>
               </form>
+            </div>
+          </div>
+        )}
+        {previewPhoto && (
+          <div
+            onClick={() => setPreviewPhoto(null)}
+            style={{
+              position: 'fixed', inset: 0, background: 'rgba(13,31,92,0.8)', zIndex: 2500,
+              display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 20,
+            }}
+          >
+            <div className="card" style={{ maxWidth: 820, width: '100%', padding: 14, position: 'relative' }} onClick={e => e.stopPropagation()}>
+              <button
+                onClick={() => setPreviewPhoto(null)}
+                aria-label="Close"
+                style={{
+                  position: 'absolute', top: 10, insetInlineEnd: 10,
+                  background: 'var(--navy)', color: 'white', border: 'none',
+                  borderRadius: '50%', width: 32, height: 32, cursor: 'pointer',
+                  display: 'flex', alignItems: 'center', justifyContent: 'center',
+                }}
+              ><FiX /></button>
+              <img src={previewPhoto.src} alt={previewPhoto.caption} style={{ width: '100%', maxHeight: '72vh', objectFit: 'contain', borderRadius: 10 }} />
+              <div style={{ padding: '10px 4px 2px', fontSize: 14, fontWeight: 600, color: 'var(--navy)', textAlign: 'center' }}>
+                {previewPhoto.caption}
+              </div>
             </div>
           </div>
         )}

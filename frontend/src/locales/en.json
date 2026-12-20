@@ -89,5 +89,14 @@
     "tabRegister": "Register",
     "submitLogin": "Sign In",
     "submitRegister": "Create Account"
+  },
+  "caravaneGallery": {
+    "title": "First Edition — North Morocco Orientation Caravan",
+    "subtitle": "Highlights from our field orientation sessions and student guidance workshops.",
+    "captions": [
+      "The GENZPath team during the first edition of the orientation caravan",
+      "Orientation session presenting post-baccalaureate academic tracks to students",
+      "Interactive online orientation session with over 40 participants"
+    ]
   }
 }
