@@ -31,7 +31,7 @@ public class PathyService {
     private static final int MAX_INPUT_LENGTH = 500;
     private static final String OPENROUTER_ENDPOINT = "https://openrouter.ai/api/v1/chat/completions";
     private static final List<String> OPENROUTER_MODELS = List.of(
-            "meta-llama/llama-3.3-70b-instruct:free",
+            "openrouter/free",
             "google/gemma-3-27b-it:free"
     );
 
