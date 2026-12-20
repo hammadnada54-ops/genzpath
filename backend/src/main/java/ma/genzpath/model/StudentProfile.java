@@ -28,6 +28,9 @@ public class StudentProfile {
     @Column(name = "full_name", length = 150)
     private String fullName;
 
+    @Column(name = "photo_url", length = 500)
+    private String photoUrl;
+
     @Column(name = "academic_level", length = 50)
     private String academicLevel;
 

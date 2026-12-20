@@ -2,11 +2,13 @@ package ma.genzpath.controller;
 
 import lombok.RequiredArgsConstructor;
 import ma.genzpath.model.Etablissement;
+import ma.genzpath.model.Formation;
 import ma.genzpath.repository.EtablissementRepository;
+import ma.genzpath.repository.FormationRepository;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-import java.util.List;
-import java.util.Map;
+
+import java.util.*;
 
 @RestController
 @RequestMapping("/etablissements")
@@ -14,15 +16,23 @@ import java.util.Map;
 public class EtablissementController {
 
     private final EtablissementRepository repo;
+    private final FormationRepository formationRepo;
 
     @GetMapping
     public List<Etablissement> search(
         @RequestParam(required = false) String q,
         @RequestParam(required = false) String ville,
         @RequestParam(required = false) String type,
-        @RequestParam(required = false) Long filiereId
+        @RequestParam(required = false) Long filiereId,
+        @RequestParam(required = false) String sector,
+        @RequestParam(required = false) String level,
+        @RequestParam(required = false) String category,
+        @RequestParam(required = false) String diploma
     ) {
-        return repo.search(q, ville, type, filiereId);
+        return repo.searchAdvanced(
+                emptyToNull(q), emptyToNull(ville), emptyToNull(type), filiereId,
+                emptyToNull(sector), emptyToNull(level), emptyToNull(category), emptyToNull(diploma)
+        );
     }
 
     @GetMapping("/{id}")
@@ -32,15 +42,40 @@ public class EtablissementController {
             .orElse(ResponseEntity.notFound().build());
     }
 
+    @GetMapping("/{id}/formations")
+    public List<Formation> getFormations(@PathVariable Long id) {
+        return formationRepo.findByEtablissementIdAndPublishedTrue(id);
+    }
+
     @GetMapping("/compare")
-    public Map<String, Etablissement> compare(
-        @RequestParam Long a,
-        @RequestParam Long b
+    public Map<String, Object> compare(
+        @RequestParam(required = false) String ids,
+        @RequestParam(required = false) Long a,
+        @RequestParam(required = false) Long b
     ) {
-        Etablissement eA = repo.findById(a).orElse(null);
-        Etablissement eB = repo.findById(b).orElse(null);
-        return Map.of("a", eA != null ? eA : new Etablissement(),
-                      "b", eB != null ? eB : new Etablissement());
+        List<Long> idList = new ArrayList<>();
+        if (ids != null && !ids.isBlank()) {
+            for (String s : ids.split(",")) {
+                try {
+                    long parsed = Long.parseLong(s.trim());
+                    if (!idList.contains(parsed) && idList.size() < 3) idList.add(parsed);
+                } catch (NumberFormatException ignored) {}
+            }
+        } else {
+            if (a != null) idList.add(a);
+            if (b != null) idList.add(b);
+        }
+
+        List<Etablissement> items = new ArrayList<>();
+        for (Long id : idList) {
+            repo.findById(id).ifPresent(items::add);
+        }
+
+        return Map.of(
+                "items", items,
+                "a", items.size() > 0 ? items.get(0) : new Etablissement(),
+                "b", items.size() > 1 ? items.get(1) : new Etablissement()
+        );
     }
 
     @GetMapping("/villes")
@@ -51,5 +86,9 @@ public class EtablissementController {
     @GetMapping("/types")
     public List<String> getTypes() {
         return repo.findAllTypes();
+    }
+
+    private String emptyToNull(String s) {
+        return (s == null || s.isBlank()) ? null : s.trim();
     }
 }

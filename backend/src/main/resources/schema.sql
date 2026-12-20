@@ -45,7 +45,72 @@ CREATE TABLE IF NOT EXISTS etablissements (
     frais VARCHAR(40),
     points_forts VARCHAR(200),
     latitude DECIMAL(9,6),
-    longitude DECIMAL(9,6)
+    longitude DECIMAL(9,6),
+    sector VARCHAR(20) DEFAULT 'PUBLIC',
+    category VARCHAR(80),
+    academic_level VARCHAR(60),
+    diplomas VARCHAR(200),
+    admission_requirements TEXT,
+    required_bac_type VARCHAR(150),
+    min_average VARCHAR(50),
+    application_deadline DATE,
+    website_url VARCHAR(500),
+    contact_info VARCHAR(255),
+    accreditation_status VARCHAR(150),
+    source_url VARCHAR(500),
+    verified_at TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT NOW(),
+    published BOOLEAN DEFAULT true,
+    verification_status VARCHAR(30) DEFAULT 'VERIFIED'
+);
+
+ALTER TABLE etablissements ADD COLUMN IF NOT EXISTS sector VARCHAR(20) DEFAULT 'PUBLIC';
+ALTER TABLE etablissements ADD COLUMN IF NOT EXISTS category VARCHAR(80);
+ALTER TABLE etablissements ADD COLUMN IF NOT EXISTS academic_level VARCHAR(60);
+ALTER TABLE etablissements ADD COLUMN IF NOT EXISTS diplomas VARCHAR(200);
+ALTER TABLE etablissements ADD COLUMN IF NOT EXISTS admission_requirements TEXT;
+ALTER TABLE etablissements ADD COLUMN IF NOT EXISTS required_bac_type VARCHAR(150);
+ALTER TABLE etablissements ADD COLUMN IF NOT EXISTS min_average VARCHAR(50);
+ALTER TABLE etablissements ADD COLUMN IF NOT EXISTS application_deadline DATE;
+ALTER TABLE etablissements ADD COLUMN IF NOT EXISTS website_url VARCHAR(500);
+ALTER TABLE etablissements ADD COLUMN IF NOT EXISTS contact_info VARCHAR(255);
+ALTER TABLE etablissements ADD COLUMN IF NOT EXISTS accreditation_status VARCHAR(150);
+ALTER TABLE etablissements ADD COLUMN IF NOT EXISTS source_url VARCHAR(500);
+ALTER TABLE etablissements ADD COLUMN IF NOT EXISTS verified_at TIMESTAMP;
+ALTER TABLE etablissements ADD COLUMN IF NOT EXISTS updated_at TIMESTAMP DEFAULT NOW();
+ALTER TABLE etablissements ADD COLUMN IF NOT EXISTS published BOOLEAN DEFAULT true;
+ALTER TABLE etablissements ADD COLUMN IF NOT EXISTS verification_status VARCHAR(30) DEFAULT 'VERIFIED';
+
+CREATE TABLE IF NOT EXISTS formations (
+    id BIGSERIAL PRIMARY KEY,
+    etablissement_id BIGINT REFERENCES etablissements(id) ON DELETE CASCADE,
+    title VARCHAR(200) NOT NULL,
+    academic_level VARCHAR(60),
+    field_of_study VARCHAR(120),
+    diploma VARCHAR(100),
+    duration VARCHAR(50),
+    admission_requirements TEXT,
+    required_bac_type VARCHAR(150),
+    min_average VARCHAR(50),
+    application_deadline DATE,
+    tuition_fees VARCHAR(100),
+    career_prospects TEXT,
+    source_url VARCHAR(500),
+    verified_at TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT NOW(),
+    published BOOLEAN DEFAULT true,
+    verification_status VARCHAR(30) DEFAULT 'VERIFIED'
+);
+
+CREATE TABLE IF NOT EXISTS reminder_preferences (
+    id BIGSERIAL PRIMARY KEY,
+    user_id BIGINT UNIQUE NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    notify_app_deadlines BOOLEAN DEFAULT true,
+    notify_concours BOOLEAN DEFAULT true,
+    notify_missing_docs BOOLEAN DEFAULT true,
+    notify_incomplete_steps BOOLEAN DEFAULT true,
+    days_before_deadline INT DEFAULT 7,
+    updated_at TIMESTAMP DEFAULT NOW()
 );
 
 CREATE TABLE IF NOT EXISTS metiers (
@@ -89,6 +154,7 @@ CREATE TABLE IF NOT EXISTS student_profiles (
     id BIGSERIAL PRIMARY KEY,
     user_id BIGINT UNIQUE NOT NULL REFERENCES users(id) ON DELETE CASCADE,
     full_name VARCHAR(150),
+    photo_url VARCHAR(500),
     academic_level VARCHAR(50),
     current_track VARCHAR(120),
     city VARCHAR(80),
@@ -102,6 +168,8 @@ CREATE TABLE IF NOT EXISTS student_profiles (
     updated_at TIMESTAMP DEFAULT NOW()
 );
 
+ALTER TABLE student_profiles ADD COLUMN IF NOT EXISTS photo_url VARCHAR(500);
+
 CREATE TABLE IF NOT EXISTS student_applications (
     id BIGSERIAL PRIMARY KEY,
     user_id BIGINT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
@@ -111,12 +179,95 @@ CREATE TABLE IF NOT EXISTS student_applications (
     target_name VARCHAR(200) NOT NULL,
     program_name VARCHAR(200),
     deadline DATE,
+    submission_date DATE,
     status VARCHAR(40) NOT NULL DEFAULT 'A_PREPARER',
     required_documents TEXT,
     notes TEXT,
     created_at TIMESTAMP DEFAULT NOW(),
     updated_at TIMESTAMP DEFAULT NOW()
 );
+
+ALTER TABLE student_applications ADD COLUMN IF NOT EXISTS submission_date DATE;
+
+CREATE TABLE IF NOT EXISTS student_goals (
+    id BIGSERIAL PRIMARY KEY,
+    user_id BIGINT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    title VARCHAR(200) NOT NULL,
+    category VARCHAR(40) DEFAULT 'ACADEMIC',
+    target_date DATE,
+    progress_percent INT DEFAULT 0,
+    status VARCHAR(30) DEFAULT 'NOT_STARTED',
+    notes TEXT,
+    created_at TIMESTAMP DEFAULT NOW(),
+    updated_at TIMESTAMP DEFAULT NOW()
+);
+
+-- ==========================================
+-- GENZPASS MEMBERSHIP SYSTEM
+-- ==========================================
+
+CREATE TABLE IF NOT EXISTS genzpass_plans (
+    id BIGSERIAL PRIMARY KEY,
+    code VARCHAR(30) UNIQUE NOT NULL,
+    name VARCHAR(100) NOT NULL,
+    price_mad INT NOT NULL,
+    duration_days INT DEFAULT 365,
+    benefits TEXT,
+    active BOOLEAN DEFAULT true,
+    updated_at TIMESTAMP DEFAULT NOW()
+);
+
+CREATE TABLE IF NOT EXISTS genzpass_memberships (
+    id BIGSERIAL PRIMARY KEY,
+    user_id BIGINT UNIQUE NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    membership_number VARCHAR(50) UNIQUE NOT NULL,
+    plan_code VARCHAR(30) NOT NULL,
+    status VARCHAR(30) NOT NULL DEFAULT 'PENDING_PAYMENT',
+    activated_at TIMESTAMP,
+    expires_at TIMESTAMP,
+    authorization_accepted BOOLEAN DEFAULT false,
+    created_at TIMESTAMP DEFAULT NOW(),
+    updated_at TIMESTAMP DEFAULT NOW()
+);
+
+CREATE TABLE IF NOT EXISTS genzpass_partners (
+    id BIGSERIAL PRIMARY KEY,
+    name VARCHAR(150) NOT NULL,
+    category VARCHAR(80),
+    city VARCHAR(80),
+    confirmed BOOLEAN DEFAULT false,
+    description TEXT,
+    website_url VARCHAR(500),
+    created_at TIMESTAMP DEFAULT NOW()
+);
+
+CREATE TABLE IF NOT EXISTS genzpass_partner_benefits (
+    id BIGSERIAL PRIMARY KEY,
+    partner_id BIGINT NOT NULL REFERENCES genzpass_partners(id) ON DELETE CASCADE,
+    plan_code VARCHAR(30) DEFAULT 'PREMIUM',
+    title VARCHAR(200) NOT NULL,
+    discount_details VARCHAR(200),
+    conditions TEXT,
+    active BOOLEAN DEFAULT true,
+    created_at TIMESTAMP DEFAULT NOW()
+);
+
+CREATE TABLE IF NOT EXISTS genzpass_payments (
+    id BIGSERIAL PRIMARY KEY,
+    user_id BIGINT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    membership_id BIGINT REFERENCES genzpass_memberships(id) ON DELETE SET NULL,
+    plan_code VARCHAR(30) NOT NULL,
+    amount_mad INT NOT NULL,
+    payment_method VARCHAR(50) DEFAULT 'ONLINE_PENDING',
+    payment_status VARCHAR(30) NOT NULL DEFAULT 'PENDING',
+    reference_code VARCHAR(80) UNIQUE NOT NULL,
+    created_at TIMESTAMP DEFAULT NOW()
+);
+
+INSERT INTO genzpass_plans (code, name, price_mad, duration_days, benefits, active) VALUES
+('ESSENTIEL', 'GENZpass Essentiel', 50, 365, 'Accompagnement aux procédures de candidature; Préparation et soumission assistée des dossiers selon disponibilité officielle et autorisation de l''étudiant; Suivi personnalisé des candidatures; Conseils sur les pièces requises et délais; Accès complet au Passeport d''Orientation', true),
+('PREMIUM', 'GENZpass Premium', 100, 365, 'Tous les avantages GENZpass Essentiel; Accès aux enseignants et conseillers d''orientation participants; Réductions exclusives auprès des centres de préparation partenaires confirmés; Accès à des ateliers de préparation sélectionnés; Accès prioritaire à certains événements d''orientation; Ressources éducatives additionnelles', true)
+ON CONFLICT (code) DO NOTHING;
 
 CREATE TABLE IF NOT EXISTS student_tasks (
     id BIGSERIAL PRIMARY KEY,

@@ -14,6 +14,14 @@ export default function AdminDashboard() {
   const [students, setStudents] = useState([])
   const [posts, setPosts] = useState([])
   const [caravanes, setCaravanes] = useState([])
+  const [gpStats, setGpStats] = useState({})
+  const [gpMembers, setGpMembers] = useState([])
+  const [gpPlans, setGpPlans] = useState([])
+  const [gpPartners, setGpPartners] = useState([])
+  const [gpSearch, setGpSearch] = useState('')
+  const [newPartner, setNewPartner] = useState({ name: '', category: '', city: '', confirmed: true, description: '', websiteUrl: '' })
+  const [cmsEtabs, setCmsEtabs] = useState([])
+  const [newEtab, setNewEtab] = useState({ nom: '', sigle: '', ville: '', type: 'EST', sector: 'PUBLIC', specialite: '', duree: '', frais: '', sourceUrl: '', published: false, verificationStatus: 'NEEDS_REVIEW' })
   const [msg, setMsg] = useState('')
   const [collecting, setCollecting] = useState(false)
 
@@ -45,6 +53,18 @@ export default function AdminDashboard() {
       setStudents(stu.data || [])
       setPosts(pst.data || [])
       setCaravanes(car.data || [])
+      const [gs, gm, gpl, gpt] = await Promise.all([
+        axios.get('/api/admin/genzpass/stats'),
+        axios.get('/api/admin/genzpass/members'),
+        axios.get('/api/admin/genzpass/plans'),
+        axios.get('/api/admin/genzpass/partners'),
+      ])
+      setGpStats(gs.data || {})
+      setGpMembers(gm.data || [])
+      setGpPlans(gpl.data || [])
+      setGpPartners(gpt.data || [])
+      const cmsE = await axios.get('/api/admin/cms/etablissements')
+      setCmsEtabs(cmsE.data || [])
     } catch {
       setMsg('Erreur de chargement des données admin.')
     }
@@ -165,6 +185,8 @@ export default function AdminDashboard() {
             ['concours', `Annonces Concours (${competitions.length})`],
             ['resources', 'Opportunités & Prépa'],
             ['caravanes', `Caravanes (${caravanes.length})`],
+            ['genzpass', `GENZpass (${gpMembers.length})`],
+            ['cms', `CMS Écoles (${cmsEtabs.length})`],
             ['community', 'Modération & Étudiants'],
           ].map(([k, label]) => (
             <button key={k} onClick={() => setTab(k)} className={`btn btn-sm ${tab === k ? 'btn-blue' : ''}`}
@@ -302,6 +324,113 @@ export default function AdminDashboard() {
               <input placeholder="Ateliers prévus" value={newCaravane.workshops} onChange={e => setNewCaravane({ ...newCaravane, workshops: e.target.value })} style={{ gridColumn: '1 / -1' }} />
               <button type="submit" className="btn btn-sm btn-primary" style={{ justifySelf: 'start' }}>Créer la caravane</button>
             </form>
+          </div>
+        )}
+
+        {tab === 'genzpass' && (
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
+            <div className="grid-4">
+              {[
+                ['Total membres', gpStats.totalMembers ?? 0],
+                ['Membres actifs', gpStats.activeMembers ?? 0],
+                ['En attente', gpStats.pendingMembers ?? 0],
+                ['Partenaires confirmés', gpStats.confirmedPartners ?? 0],
+              ].map(([label, val]) => (
+                <div key={label} className="card" style={{ textAlign: 'center' }}>
+                  <div style={{ fontSize: 26, fontWeight: 800, color: 'var(--navy)' }}>{val}</div>
+                  <div style={{ fontSize: 12, color: 'var(--muted)' }}>{label}</div>
+                </div>
+              ))}
+            </div>
+
+            <div className="card">
+              <h3 style={{ color: 'var(--navy)', marginBottom: 12 }}>Tarifs & Avantages GENZpass</h3>
+              <div className="grid-2" style={{ gap: 14 }}>
+                {gpPlans.map(pl => (
+                  <div key={pl.id} style={{ padding: 14, borderRadius: 12, border: '1px solid var(--gray-200)' }}>
+                    <strong style={{ color: 'var(--navy)' }}>{pl.name} ({pl.code})</strong>
+                    <div style={{ display: 'flex', gap: 8, marginTop: 8 }}>
+                      <input type="number" defaultValue={pl.priceMad} onBlur={e => axios.put(`/api/admin/genzpass/plans/${pl.code}`, { priceMad: parseInt(e.target.value, 10) }).then(loadAdminData)} placeholder="Prix MAD" />
+                      <input type="number" defaultValue={pl.durationDays} onBlur={e => axios.put(`/api/admin/genzpass/plans/${pl.code}`, { durationDays: parseInt(e.target.value, 10) }).then(loadAdminData)} placeholder="Durée (jours)" />
+                    </div>
+                    <textarea rows={2} defaultValue={pl.benefits} onBlur={e => axios.put(`/api/admin/genzpass/plans/${pl.code}`, { benefits: e.target.value }).then(loadAdminData)} style={{ marginTop: 8 }} />
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            <div className="card">
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12, flexWrap: 'wrap', gap: 10 }}>
+                <h3 style={{ color: 'var(--navy)', margin: 0 }}>Membres GENZpass</h3>
+                <input placeholder="Rechercher par nom ou ID (GP-...)" value={gpSearch} onChange={e => {
+                  setGpSearch(e.target.value)
+                  axios.get('/api/admin/genzpass/members', { params: { q: e.target.value } }).then(r => setGpMembers(r.data || []))
+                }} style={{ maxWidth: 260 }} />
+              </div>
+              {gpMembers.map(({ membership, fullName, email }) => (
+                <div key={membership.id} style={{ padding: '10px 0', borderBottom: '1px solid var(--gray-100)', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10 }}>
+                  <div style={{ fontSize: 13 }}>
+                    <strong>{fullName || email}</strong> · {membership.membershipNumber} · <span className="badge badge-blue">{membership.planCode}</span> · <span className="badge badge-gold">{membership.status}</span>
+                  </div>
+                  <div style={{ display: 'flex', gap: 6 }}>
+                    <button onClick={() => axios.put(`/api/admin/genzpass/members/${membership.id}/status?status=ACTIVE`).then(loadAdminData)} className="btn btn-sm btn-primary">Activer</button>
+                    <button onClick={() => axios.put(`/api/admin/genzpass/members/${membership.id}/status?status=SUSPENDED`).then(loadAdminData)} className="btn btn-sm btn-blue">Suspendre</button>
+                    <button onClick={() => axios.put(`/api/admin/genzpass/members/${membership.id}/status?status=CANCELLED`).then(loadAdminData)} className="btn btn-sm" style={{ background: '#fee2e2', color: '#991b1b' }}>Annuler</button>
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            <div className="card">
+              <h3 style={{ color: 'var(--navy)', marginBottom: 12 }}>Partenaires confirmés ({gpPartners.length})</h3>
+              <form onSubmit={e => { e.preventDefault(); axios.post('/api/admin/genzpass/partners', newPartner).then(() => { setNewPartner({ name: '', category: '', city: '', confirmed: true, description: '', websiteUrl: '' }); loadAdminData() }) }} className="grid-3" style={{ gap: 10, marginBottom: 14 }}>
+                <input required placeholder="Nom du partenaire" value={newPartner.name} onChange={e => setNewPartner({ ...newPartner, name: e.target.value })} />
+                <input placeholder="Catégorie (Centre prépa, École...)" value={newPartner.category} onChange={e => setNewPartner({ ...newPartner, category: e.target.value })} />
+                <input placeholder="Ville" value={newPartner.city} onChange={e => setNewPartner({ ...newPartner, city: e.target.value })} />
+                <button type="submit" className="btn btn-sm btn-primary" style={{ justifySelf: 'start' }}>Ajouter partenaire</button>
+              </form>
+              {gpPartners.map(p => (
+                <div key={p.id} style={{ padding: '8px 0', borderBottom: '1px solid var(--gray-100)', display: 'flex', justifyContent: 'space-between', fontSize: 13 }}>
+                  <span><strong>{p.name}</strong> ({p.city}) — {p.confirmed ? 'Confirmé' : 'Non confirmé'}</span>
+                  <button onClick={() => axios.put(`/api/admin/genzpass/partners/${p.id}/confirm?confirmed=${!p.confirmed}`).then(loadAdminData)} className="btn btn-sm" style={{ background: 'var(--gray-100)' }}>
+                    {p.confirmed ? 'Retirer confirmation' : 'Confirmer'}
+                  </button>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {tab === 'cms' && (
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
+            <div className="card">
+              <h3 style={{ color: 'var(--navy)', marginBottom: 12 }}>CMS Académique — Ajouter un Établissement</h3>
+              <form onSubmit={e => { e.preventDefault(); axios.post('/api/admin/cms/etablissements', newEtab).then(() => { setNewEtab({ nom: '', sigle: '', ville: '', type: 'EST', sector: 'PUBLIC', specialite: '', duree: '', frais: '', sourceUrl: '', published: false, verificationStatus: 'NEEDS_REVIEW' }); loadAdminData() }) }} className="grid-3" style={{ gap: 10 }}>
+                <input required placeholder="Nom officiel" value={newEtab.nom} onChange={e => setNewEtab({ ...newEtab, nom: e.target.value })} />
+                <input placeholder="Sigle (ENSA, FST...)" value={newEtab.sigle} onChange={e => setNewEtab({ ...newEtab, sigle: e.target.value })} />
+                <input required placeholder="Ville" value={newEtab.ville} onChange={e => setNewEtab({ ...newEtab, ville: e.target.value })} />
+                <select value={newEtab.sector} onChange={e => setNewEtab({ ...newEtab, sector: e.target.value })}>
+                  <option value="PUBLIC">Public</option>
+                  <option value="PRIVATE">Privé</option>
+                </select>
+                <input placeholder="Spécialité / Formation" value={newEtab.specialite} onChange={e => setNewEtab({ ...newEtab, specialite: e.target.value })} />
+                <input placeholder="URL Source officielle" value={newEtab.sourceUrl} onChange={e => setNewEtab({ ...newEtab, sourceUrl: e.target.value })} />
+                <button type="submit" className="btn btn-sm btn-primary" style={{ justifySelf: 'start' }}>Enregistrer (Brouillon)</button>
+              </form>
+            </div>
+
+            {cmsEtabs.map(e => (
+              <div key={e.id} className="card" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10 }}>
+                <div style={{ fontSize: 13 }}>
+                  <strong>{e.nom}</strong> ({e.ville}) · <span className="badge badge-blue">{e.sector || 'PUBLIC'}</span> · <span className="badge badge-gold">{e.verificationStatus || 'VERIFIED'}</span> · {e.published ? 'Publié' : 'Brouillon'}
+                  {e.sourceUrl && <div style={{ fontSize: 11, color: 'var(--muted)' }}>Source : {e.sourceUrl}</div>}
+                </div>
+                <div style={{ display: 'flex', gap: 6 }}>
+                  <button onClick={() => axios.post(`/api/admin/cms/etablissements/${e.id}/verify`).then(loadAdminData)} className="btn btn-sm btn-primary">Valider & Publier</button>
+                  <button onClick={() => axios.delete(`/api/admin/cms/etablissements/${e.id}`).then(loadAdminData)} className="btn btn-sm" style={{ background: '#fee2e2', color: '#991b1b' }}>Supprimer</button>
+                </div>
+              </div>
+            ))}
           </div>
         )}
 

@@ -39,6 +39,12 @@ public class AdminController {
     private final NotificationRepository notifRepo;
     private final QuizSessionRepository quizRepo;
     private final FileStorageService fileStorageService;
+    private final GenzPassPlanRepository genzPassPlanRepo;
+    private final GenzPassMembershipRepository genzPassMembershipRepo;
+    private final GenzPassPartnerRepository genzPassPartnerRepo;
+    private final GenzPassPartnerBenefitRepository genzPassBenefitRepo;
+    private final EtablissementRepository etablissementRepo;
+    private final FormationRepository formationRepo;
 
     // ── Dashboard Statistics ──
     @GetMapping("/stats")
@@ -374,5 +380,171 @@ public class AdminController {
             }
         }
         return Map.of("sent", sent);
+    }
+
+    // ── GENZpass Administration ──
+    @GetMapping("/genzpass/stats")
+    public Map<String, Object> getGenzPassStats() {
+        return Map.of(
+                "totalMembers", genzPassMembershipRepo.count(),
+                "activeMembers", genzPassMembershipRepo.countByStatus("ACTIVE"),
+                "pendingMembers", genzPassMembershipRepo.countByStatus("PENDING_PAYMENT"),
+                "essentielCount", genzPassMembershipRepo.countByPlanCode("ESSENTIEL"),
+                "premiumCount", genzPassMembershipRepo.countByPlanCode("PREMIUM"),
+                "confirmedPartners", genzPassPartnerRepo.countByConfirmedTrue()
+        );
+    }
+
+    @GetMapping("/genzpass/members")
+    public List<Map<String, Object>> getGenzPassMembers(@RequestParam(required = false) String q) {
+        String query = q != null ? q.trim().toLowerCase(Locale.ROOT) : "";
+        List<Map<String, Object>> out = new ArrayList<>();
+        for (GenzPassMembership m : genzPassMembershipRepo.findAllByOrderByCreatedAtDesc()) {
+            User u = userRepo.findById(m.getUserId()).orElse(null);
+            String fullName = u != null && u.getNom() != null ? u.getNom() : "";
+            String email = u != null ? u.getEmail() : "";
+            if (!query.isBlank() && !fullName.toLowerCase(Locale.ROOT).contains(query)
+                    && !m.getMembershipNumber().toLowerCase(Locale.ROOT).contains(query)) {
+                continue;
+            }
+            out.add(Map.of(
+                    "membership", m,
+                    "fullName", fullName,
+                    "email", email
+            ));
+        }
+        return out;
+    }
+
+    @PutMapping("/genzpass/members/{id}/status")
+    public ResponseEntity<GenzPassMembership> updateGenzPassStatus(
+            @PathVariable Long id,
+            @RequestParam String status) {
+        return genzPassMembershipRepo.findById(id).map(m -> {
+            String normalized = status.toUpperCase(Locale.ROOT);
+            m.setStatus(normalized);
+            if ("ACTIVE".equals(normalized)) {
+                m.setActivatedAt(LocalDateTime.now());
+                int days = genzPassPlanRepo.findByCodeIgnoreCase(m.getPlanCode())
+                        .map(GenzPassPlan::getDurationDays)
+                        .orElse(365);
+                m.setExpiresAt(LocalDateTime.now().plusDays(days));
+            }
+            return ResponseEntity.ok(genzPassMembershipRepo.save(m));
+        }).orElse(ResponseEntity.notFound().build());
+    }
+
+    @GetMapping("/genzpass/plans")
+    public List<GenzPassPlan> getAllGenzPassPlans() {
+        return genzPassPlanRepo.findAll();
+    }
+
+    @PutMapping("/genzpass/plans/{code}")
+    public ResponseEntity<GenzPassPlan> updateGenzPassPlan(
+            @PathVariable String code,
+            @RequestBody GenzPassPlan body) {
+        return genzPassPlanRepo.findByCodeIgnoreCase(code).map(p -> {
+            if (body.getName() != null) p.setName(body.getName());
+            if (body.getPriceMad() != null) p.setPriceMad(body.getPriceMad());
+            if (body.getDurationDays() != null) p.setDurationDays(body.getDurationDays());
+            if (body.getBenefits() != null) p.setBenefits(body.getBenefits());
+            if (body.getActive() != null) p.setActive(body.getActive());
+            return ResponseEntity.ok(genzPassPlanRepo.save(p));
+        }).orElse(ResponseEntity.notFound().build());
+    }
+
+    @GetMapping("/genzpass/partners")
+    public List<GenzPassPartner> getAllPartners() {
+        return genzPassPartnerRepo.findAllByOrderByCreatedAtDesc();
+    }
+
+    @PostMapping("/genzpass/partners")
+    public GenzPassPartner createPartner(@RequestBody GenzPassPartner partner) {
+        partner.setId(null);
+        return genzPassPartnerRepo.save(partner);
+    }
+
+    @PutMapping("/genzpass/partners/{id}/confirm")
+    public ResponseEntity<GenzPassPartner> confirmPartner(
+            @PathVariable Long id,
+            @RequestParam boolean confirmed) {
+        return genzPassPartnerRepo.findById(id).map(p -> {
+            p.setConfirmed(confirmed);
+            return ResponseEntity.ok(genzPassPartnerRepo.save(p));
+        }).orElse(ResponseEntity.notFound().build());
+    }
+
+    @PostMapping("/genzpass/partners/{partnerId}/benefits")
+    public GenzPassPartnerBenefit addPartnerBenefit(
+            @PathVariable Long partnerId,
+            @RequestBody GenzPassPartnerBenefit benefit) {
+        benefit.setId(null);
+        benefit.setPartnerId(partnerId);
+        return genzPassBenefitRepo.save(benefit);
+    }
+
+    // ── Admin CMS: Institutions & Formations ──
+    @GetMapping("/cms/etablissements")
+    public List<Etablissement> cmsGetEtablissements() {
+        return etablissementRepo.findAll();
+    }
+
+    @PostMapping("/cms/etablissements")
+    public Etablissement cmsCreateEtablissement(@RequestBody Etablissement e) {
+        e.setId(null);
+        return etablissementRepo.save(e);
+    }
+
+    @PutMapping("/cms/etablissements/{id}")
+    public ResponseEntity<Etablissement> cmsUpdateEtablissement(@PathVariable Long id, @RequestBody Etablissement body) {
+        return etablissementRepo.findById(id).map(e -> {
+            if (body.getNom() != null) e.setNom(body.getNom());
+            if (body.getSigle() != null) e.setSigle(body.getSigle());
+            if (body.getVille() != null) e.setVille(body.getVille());
+            if (body.getType() != null) e.setType(body.getType());
+            if (body.getSector() != null) e.setSector(body.getSector());
+            if (body.getCategory() != null) e.setCategory(body.getCategory());
+            if (body.getSpecialite() != null) e.setSpecialite(body.getSpecialite());
+            if (body.getDuree() != null) e.setDuree(body.getDuree());
+            if (body.getFrais() != null) e.setFrais(body.getFrais());
+            if (body.getWebsiteUrl() != null) e.setWebsiteUrl(body.getWebsiteUrl());
+            if (body.getSourceUrl() != null) e.setSourceUrl(body.getSourceUrl());
+            if (body.getPublished() != null) e.setPublished(body.getPublished());
+            if (body.getVerificationStatus() != null) e.setVerificationStatus(body.getVerificationStatus());
+            return ResponseEntity.ok(etablissementRepo.save(e));
+        }).orElse(ResponseEntity.notFound().build());
+    }
+
+    @PostMapping("/cms/etablissements/{id}/verify")
+    public ResponseEntity<Etablissement> cmsVerifyEtablissement(@PathVariable Long id) {
+        return etablissementRepo.findById(id).map(e -> {
+            e.setVerificationStatus("VERIFIED");
+            e.setVerifiedAt(LocalDateTime.now());
+            e.setPublished(true);
+            return ResponseEntity.ok(etablissementRepo.save(e));
+        }).orElse(ResponseEntity.notFound().build());
+    }
+
+    @DeleteMapping("/cms/etablissements/{id}")
+    public ResponseEntity<?> cmsDeleteEtablissement(@PathVariable Long id) {
+        etablissementRepo.deleteById(id);
+        return ResponseEntity.ok(Map.of("deleted", true));
+    }
+
+    @GetMapping("/cms/formations")
+    public List<Formation> cmsGetFormations() {
+        return formationRepo.findAllByOrderByUpdatedAtDesc();
+    }
+
+    @PostMapping("/cms/formations")
+    public Formation cmsCreateFormation(@RequestBody Formation f) {
+        f.setId(null);
+        return formationRepo.save(f);
+    }
+
+    @DeleteMapping("/cms/formations/{id}")
+    public ResponseEntity<?> cmsDeleteFormation(@PathVariable Long id) {
+        formationRepo.deleteById(id);
+        return ResponseEntity.ok(Map.of("deleted", true));
     }
 }

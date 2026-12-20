@@ -21,6 +21,7 @@ import Plans from './pages/Plans'
 import Caravane from './pages/Caravane'
 import Communaute from './pages/Communaute'
 import AdminDashboard from './pages/AdminDashboard'
+import GenzPass from './pages/GenzPass'
 
 function App() {
   return (
@@ -49,6 +50,7 @@ function App() {
             <Route path="/plans"          element={<Plans />} />
             <Route path="/caravane"       element={<Caravane />} />
             <Route path="/communaute"     element={<Communaute />} />
+            <Route path="/genzpass"       element={<GenzPass />} />
             <Route path="/admin"          element={<AdminDashboard />} />
           </Routes>
         </main>

@@ -37,6 +37,9 @@ public class StudentApplication {
 
     private LocalDate deadline;
 
+    @Column(name = "submission_date")
+    private LocalDate submissionDate;
+
     @Column(nullable = false, length = 40)
     @Builder.Default
     private String status = "A_PREPARER"; // A_PREPARER, DOSSIER_EN_PREPARATION, INSCRIT, EN_ATTENTE, ACCEPTE, REFUSE

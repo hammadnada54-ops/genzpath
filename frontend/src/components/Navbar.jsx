@@ -21,6 +21,7 @@ export default function Navbar() {
     { to: '/etablissements', label: t('nav.etablissements') },
     { to: '/caravane',       label: t('nav.caravane') },
     { to: '/communaute',     label: t('nav.communaute') },
+    { to: '/genzpass',       label: 'GENZpass' },
   ]
 
   useEffect(() => {

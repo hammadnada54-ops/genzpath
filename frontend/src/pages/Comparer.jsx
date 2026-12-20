@@ -1,108 +1,114 @@
 import { useState, useEffect } from 'react'
 import { useSearchParams, Link } from 'react-router-dom'
 import axios from 'axios'
-import { FiArrowRight } from 'react-icons/fi'
+import { FiArrowRight, FiExternalLink } from 'react-icons/fi'
 
 const API = '/api'
 
-const FALLBACK = [
-  { id:1, nom:'EST de Tétouan', sigle:'EST', ville:'Tétouan', type:'EST', specialite:'Cybersécurité', duree:'2 ans', acces:'Concours', frais:'≈ 10 000 DH/an', pointsForts:'Proximité, encadrement', filiere:{ id:1, nom:'Cybersécurité' } },
-  { id:2, nom:'FST Tanger', sigle:'FST', ville:'Tanger', type:'FST', specialite:'Informatique', duree:'3 ans', acces:'Étude de dossier', frais:'≈ 12 000 DH/an', pointsForts:'Recherche, projets, stages', filiere:{ id:2, nom:'Développement' } },
-  { id:3, nom:'ENCG Tanger', sigle:'ENCG', ville:'Tanger', type:'ENCG', specialite:'Gestion et Management', duree:'3 ans', acces:'Concours', frais:'Public', pointsForts:'Réseau alumni, ouverture', filiere:{ id:5, nom:'Gestion' } },
-  { id:4, nom:'BTS Informatique OFPPT', sigle:'OFPPT', ville:'Tétouan', type:'OFPPT', specialite:"Développement d'applications", duree:'2 ans', acces:'Concours / Dossier', frais:'Gratuit', pointsForts:'Formation pratique', filiere:{ id:2, nom:'Développement' } },
-  { id:5, nom:'ENSA Tétouan', sigle:'ENSA', ville:'Tétouan', type:'ENSA', specialite:'Génie informatique', duree:'5 ans', acces:'Concours', frais:'Public', pointsForts:"Diplôme d'ingénieur", filiere:{ id:7, nom:'Ingénierie' } },
-  { id:6, nom:'EST de Tétouan - Réseaux', sigle:'EST', ville:'Tétouan', type:'EST', specialite:'Réseaux et télécoms', duree:'2 ans', acces:'Concours', frais:'≈ 10 000 DH/an', pointsForts:'Travaux pratiques', filiere:{ id:3, nom:'Réseaux' } },
-  { id:7, nom:'FMPT Tanger', sigle:'FMPT', ville:'Tanger', type:'Faculté', specialite:'Médecine / Pharmacie', duree:'7 ans', acces:'Concours', frais:'Public', pointsForts:'Formation clinique', filiere:{ id:6, nom:'Santé' } },
-]
-
 const ROWS = [
-  { key: 'specialite', label: 'Spécialité' },
   { key: 'ville', label: 'Ville' },
-  { key: 'type', label: 'Type' },
-  { key: 'duree', label: 'Durée' },
-  { key: 'acces', label: "Mode d'accès" },
-  { key: 'frais', label: 'Frais' },
-  { key: 'pointsForts', label: 'Points forts' },
+  { key: 'sector', label: 'Statut (Public/Privé)' },
+  { key: 'specialite', label: 'Formation / Spécialité' },
+  { key: 'academicLevel', label: 'Niveau académique' },
+  { key: 'admissionRequirements', label: 'Conditions d\'admission' },
+  { key: 'minAverage', label: 'Moyenne minimale' },
+  { key: 'duree', label: 'Durée des études' },
+  { key: 'applicationDeadline', label: 'Date limite' },
+  { key: 'acces', label: 'Processus d\'admission' },
+  { key: 'frais', label: 'Frais de scolarité' },
+  { key: 'pointsForts', label: 'Débouchés & Points forts' },
 ]
 
 export default function Comparer() {
   const [searchParams, setSearchParams] = useSearchParams()
   const [all, setAll] = useState([])
-  const [idA, setIdA] = useState(searchParams.get('a') || '')
-  const [idB, setIdB] = useState(searchParams.get('b') || '')
+  const [selectedIds, setSelectedIds] = useState(['', '', ''])
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
     axios.get(`${API}/etablissements`)
       .then(r => {
-        const list = r.data
+        const list = r.data || []
         setAll(list)
-        if (!idA && list[0]) setIdA(String(list[0].id))
-        if (!idB && list[1]) setIdB(String(list[1].id))
-      })
-      .catch(() => {
-        setAll(FALLBACK)
-        if (!idA) setIdA(String(FALLBACK[0].id))
-        if (!idB) setIdB(String(FALLBACK[1].id))
+        const idsParam = searchParams.get('ids')
+        if (idsParam) {
+          const parts = idsParam.split(',').slice(0, 3)
+          setSelectedIds([parts[0] || '', parts[1] || '', parts[2] || ''])
+        } else {
+          const a = searchParams.get('a') || (list[0] ? String(list[0].id) : '')
+          const b = searchParams.get('b') || (list[1] ? String(list[1].id) : '')
+          setSelectedIds([a, b, ''])
+        }
       })
       .finally(() => setLoading(false))
   }, [])
 
-  const etabA = all.find(e => String(e.id) === String(idA))
-  const etabB = all.find(e => String(e.id) === String(idB))
+  function updateSlot(index, val) {
+    const next = [...selectedIds]
+    next[index] = val
+    setSelectedIds(next)
+    const active = next.filter(Boolean)
+    if (active.length) setSearchParams({ ids: active.join(',') })
+  }
+
+  const comparedItems = selectedIds
+    .filter(Boolean)
+    .map(id => all.find(e => String(e.id) === String(id)))
+    .filter(Boolean)
 
   return (
     <div style={{ minHeight: '100vh', background: 'var(--cream)', paddingTop: 90 }}>
       <div style={{ background: 'var(--g-hero)', padding: '40px 20px', textAlign: 'center', color: 'white' }}>
         <h1 style={{ color: 'white', marginBottom: 8 }}>Comparer les établissements</h1>
-        <p style={{ opacity: 0.85, fontSize: 15 }}>Mets deux formations côte à côte pour faire le meilleur choix</p>
+        <p style={{ opacity: 0.85, fontSize: 15 }}>Compare jusqu'à 3 écoles ou formations côte à côte</p>
       </div>
 
-      <div className="container" style={{ maxWidth: 1050, padding: '32px 16px 64px' }}>
+      <div className="container" style={{ maxWidth: 1180, padding: '32px 16px 64px' }}>
         {loading ? <div className="spinner" /> : (
           <>
-            <div className="card grid-2" style={{ marginBottom: 24, gap: 16 }}>
-              <div>
-                <label style={{ display: 'block', fontSize: 11, fontWeight: 600, color: 'var(--blue)', marginBottom: 6 }}>ÉTABLISSEMENT A</label>
-                <select value={idA} onChange={e => { setIdA(e.target.value); setSearchParams({ a: e.target.value, b: idB }) }}>
-                  {all.map(o => <option key={o.id} value={o.id}>{o.nom} ({o.ville})</option>)}
-                </select>
-              </div>
-              <div>
-                <label style={{ display: 'block', fontSize: 11, fontWeight: 600, color: 'var(--teal)', marginBottom: 6 }}>ÉTABLISSEMENT B</label>
-                <select value={idB} onChange={e => { setIdB(e.target.value); setSearchParams({ a: idA, b: e.target.value }) }}>
-                  {all.map(o => <option key={o.id} value={o.id}>{o.nom} ({o.ville})</option>)}
-                </select>
-              </div>
+            <div className="card grid-3" style={{ marginBottom: 24, gap: 14 }}>
+              {['ÉTABLISSEMENT 1', 'ÉTABLISSEMENT 2', 'ÉTABLISSEMENT 3 (OPTIONNEL)'].map((label, idx) => (
+                <div key={label}>
+                  <label style={{ display: 'block', fontSize: 11, fontWeight: 600, color: 'var(--blue)', marginBottom: 6 }}>{label}</label>
+                  <select value={selectedIds[idx]} onChange={e => updateSlot(idx, e.target.value)}>
+                    <option value="">-- Choisir --</option>
+                    {all.map(o => <option key={o.id} value={o.id}>{o.nom} ({o.ville})</option>)}
+                  </select>
+                </div>
+              ))}
             </div>
 
-            {etabA && etabB && (
-              <div className="grid-2">
-                {[
-                  { item: etabA, accent: 'var(--blue)' },
-                  { item: etabB, accent: 'var(--teal)' },
-                ].map(({ item, accent }, idx) => (
-                  <div key={idx} className="card" style={{ borderTop: `4px solid ${accent}` }}>
-                    <div style={{ marginBottom: 18 }}>
+            {comparedItems.length > 0 && (
+              <div className={comparedItems.length === 3 ? 'grid-3' : 'grid-2'}>
+                {comparedItems.map((item, idx) => (
+                  <div key={`${item.id}-${idx}`} className="card" style={{ borderTop: `4px solid ${idx === 0 ? 'var(--blue)' : idx === 1 ? 'var(--teal)' : 'var(--gold)'}` }}>
+                    <div style={{ marginBottom: 16 }}>
                       <span className="badge badge-blue" style={{ marginBottom: 6 }}>{item.sigle}</span>
-                      <h2 style={{ fontSize: '1.25rem', color: 'var(--navy)', margin: 0 }}>{item.nom}</h2>
-                      <span style={{ fontSize: 13, color: 'var(--muted)' }}>{item.filiere?.nom || item.specialite}</span>
+                      <h2 style={{ fontSize: '1.2rem', color: 'var(--navy)', margin: 0 }}>{item.nom}</h2>
+                      <span style={{ fontSize: 12, color: 'var(--muted)' }}>{item.filiere?.nom || item.specialite}</span>
                     </div>
 
                     {ROWS.map(r => (
-                      <div key={r.key} style={{ display: 'flex', justifyContent: 'space-between', padding: '10px 0', borderBottom: '1px solid var(--gray-100)', gap: 12 }}>
-                        <span style={{ fontSize: 13, color: 'var(--muted)' }}>{r.label}</span>
-                        <strong style={{ fontSize: 13, color: 'var(--navy)', textAlign: 'right' }}>{item[r.key] || '—'}</strong>
+                      <div key={r.key} style={{ display: 'flex', justifyContent: 'space-between', padding: '9px 0', borderBottom: '1px solid var(--gray-100)', gap: 10 }}>
+                        <span style={{ fontSize: 12, color: 'var(--muted)' }}>{r.label}</span>
+                        <strong style={{ fontSize: 12, color: 'var(--navy)', textAlign: 'right' }}>
+                          {item[r.key] || 'Information non encore vérifiée'}
+                        </strong>
                       </div>
                     ))}
 
-                    {item.filiere && (
-                      <div style={{ marginTop: 18, textAlign: 'right' }}>
+                    <div style={{ marginTop: 16, display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 8 }}>
+                      {(item.sourceUrl || item.websiteUrl) && (
+                        <a href={item.sourceUrl || item.websiteUrl} target="_blank" rel="noreferrer" style={{ fontSize: 12, color: 'var(--blue)', display: 'inline-flex', alignItems: 'center', gap: 4 }}>
+                          Source officielle <FiExternalLink />
+                        </a>
+                      )}
+                      {item.filiere && (
                         <Link to={`/metiers?code=${item.filiere.code}`} className="btn btn-sm btn-blue">
-                          Voir les débouchés <FiArrowRight />
+                          Débouchés <FiArrowRight />
                         </Link>
-                      </div>
-                    )}
+                      )}
+                    </div>
                   </div>
                 ))}
               </div>

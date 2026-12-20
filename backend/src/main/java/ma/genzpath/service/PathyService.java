@@ -191,7 +191,12 @@ public class PathyService {
 
         sb.append("\nÉTABLISSEMENTS (NORD MAROC):\n");
         etablissementRepo.findAll().stream().limit(6).forEach(e ->
-                sb.append("- ").append(e.getNom()).append(" (").append(e.getVille()).append(") - ").append(e.getSpecialite()).append("\n")
+                sb.append("- ").append(e.getNom())
+                  .append(" (").append(e.getVille()).append(", ").append(e.getSector() != null ? e.getSector() : "PUBLIC").append(")")
+                  .append(" - ").append(e.getSpecialite())
+                  .append(" | Statut: ").append(e.getVerificationStatus() != null ? e.getVerificationStatus() : "VERIFIED")
+                  .append(e.getSourceUrl() != null ? " | Source: " + e.getSourceUrl() : "")
+                  .append("\n")
         );
 
         return sb.toString();
