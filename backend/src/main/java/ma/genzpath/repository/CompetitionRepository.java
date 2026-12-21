@@ -13,7 +13,8 @@ public interface CompetitionRepository extends JpaRepository<Competition, Long> 
 
     Optional<Competition> findByFingerprint(String fingerprint);
 
-    List<Competition> findByVerificationStatusOrderByRegistrationDeadlineAscNullsLast(String verificationStatus);
+    @Query("SELECT c FROM Competition c WHERE c.verificationStatus = :verificationStatus ORDER BY c.registrationDeadline ASC NULLS LAST")
+    List<Competition> findByVerificationStatusOrderByRegistrationDeadlineAscNullsLast(@Param("verificationStatus") String verificationStatus);
 
     @Query("SELECT c FROM Competition c WHERE " +
            "c.verificationStatus <> 'REJECTED' AND " +
